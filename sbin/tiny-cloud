@@ -10,18 +10,18 @@ set -e
 
 usage() {
     cat <<EOF
-Usage: ${0##*/} [-h | --help] { early | main | final | --bootstrap {complete|incomplete} }
+Usage: ${0##*/} [-h | --help] { early | main | final | --bootstrap {complete|incomplete} | --setup }
 EOF
 }
 
 init__bootstrap_complete() {
     touch "$TINY_CLOUD_VAR/.bootstrap-complete"
 }
-init__bootstrap_incomplete() {
+bootstrap_incomplete() {
     rm -f "$TINY_CLOUD_VAR/.bootstrap-complete"
 }
 
-args=$(getopt -o hb: --long help,bootstrap: -n ${0##*/} -- "$@")
+args=$(getopt -o hsb: --long help,setup,bootstrap: -n ${0##*/} -- "$@")
 if [ $? -ne 0 ] || [ $# -eq 0 ]; then
     usage >&2
     exit 1
@@ -35,10 +35,19 @@ while true; do
                 complete)   # indicate bootstrap is done
                     init__bootstrap_complete;;
                 incomplete) # indicate bootstrap isn't done
-                    init__bootstrap_incomplete;;
+                    bootstrap_incomplete
+                    log warn 'bootstrap marked incomplete';;
                 *) usage >&2; exit 1;;
             esac
             printf ' bootstrap marked "%s"\n' "$1" >&2
+            exit 0;;
+        -s|--setup) # just openrc for now
+            for phase in -early '' -final; do
+                rc-update -a del "tiny-cloud$phase" || true
+            done
+            rc-update add tiny-cloud-early boot
+            rc-update add tiny-cloud default
+            rc-update add tiny-cloud-final default
             exit 0;;
         --) shift; break;;
         *) usage >&2; exit 1;;
@@ -57,6 +66,7 @@ esac
 # is initial bootstrap already done?
 if [ -f "$TINY_CLOUD_VAR/.bootstrap-complete" ]; then
     printf ' already bootstrapped\n' >&2
+    log info "$phase - already bootstrapped"
     exit 0;
 fi
 
@@ -69,9 +79,7 @@ fi
 skip_action() {
     local action="$1"
     for i in $SKIP_INIT_ACTIONS; do
-        if [ "$i" = "$action" ]; then
-            return 0
-        fi
+        [ "$i" = "$action" ] && return 0
     done
     return 1
 }
@@ -91,13 +99,22 @@ esac
 for ACTION in $INIT_ACTIONS; do
     if skip_action "$ACTION"; then
         printf '\n  -- %s : [SKIP]' $ACTION >&2
+        log warn "$phase - $ACTION - SKIPPED"
         continue
     fi
     printf '\n  ++ %s ' $ACTION >&2
+    log info "$phase - $ACTION - START"
     RESULT="UNKNOWN"
+    LEVEL="err"
     if type "init__$ACTION" | grep -q -w "function"; then
-        "init__$ACTION" "$@" && RESULT="DONE" || RESULT="FAIL"
+        if "init__$ACTION" "$@"; then
+            RESULT="DONE"
+            LEVEL="info"
+        else
+            RESULT="FAIL"
+        fi
     fi
     printf ': [%s]' $RESULT >&2
+    log "$LEVEL" "$phase - $ACTION - $RESULT"
 done
 echo >&2

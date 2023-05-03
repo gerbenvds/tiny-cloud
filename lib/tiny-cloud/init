@@ -45,21 +45,30 @@ init__expand_root() {
 }
 
 init__install_hotplugs() {
-    local result rc=0
+    local level result rc=0
 
     [ ! -n "$HOTPLUG_MODULES" ] && return
     if [ -f "$LIBDIR/tiny-cloud/$HOTPLUG_TYPE" ]; then
         . "$LIBDIR/tiny-cloud/$HOTPLUG_TYPE"
     fi
 
-    printf ':' >&2
+    printf ' :' >&2
     for module in $HOTPLUG_MODULES; do
         result='?'
+        level='err'
         printf "$module" >&2
+        log info "$phase $ACTION $module"
         if type "mod__$module" | grep -q -w "function"; then
-            "mod__$module" && result='+' || { result='!'; rc=1; }
+            if "mod__$module"; then
+                result='+'
+                level='info'
+            else
+                result='!'
+                rc=1
+            fi
         fi
         printf '(%s) ' $result >&2
+        log "$level" "$phase $ACTION $module ($result)"
     done
     return $rc
 }
@@ -128,6 +137,7 @@ init__run_userdata() {
 
     if [ $(userdata_type) != "script" ]; then
         printf '(Not Executable) ' >&2
+        log info "$phase $ACTION - not exectutable"
         return
     fi
 
