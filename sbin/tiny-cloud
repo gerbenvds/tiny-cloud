@@ -112,7 +112,7 @@ for ACTION in $INIT_ACTIONS; do
             RESULT="done"
             LEVEL="info"
         else
-            RESULT="FAIL"
+            RESULT="failed"
         fi
     fi
     printf '   ++ ' >&2

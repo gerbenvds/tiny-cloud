@@ -68,7 +68,6 @@ init__install_hotplugs() {
         . "$LIBDIR/tiny-cloud/$HOTPLUG_TYPE"
     fi
 
-    printf ': ' >&2
     for module in $HOTPLUG_MODULES; do
         result='unknown'
         level='err'
@@ -296,6 +295,4 @@ userdata_type() {
 USERDATA_TYPE="$(userdata_type)"
 if [ -f "$LIBDIR/tiny-cloud/user-data/$USERDATA_TYPE" ]; then
     . "$LIBDIR/tiny-cloud/user-data/$USERDATA_TYPE"
-else
-    log -i warn "no user-data handler found for '$USERDATA_TYPE'"
 fi
