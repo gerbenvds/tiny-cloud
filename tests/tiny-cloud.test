@@ -70,7 +70,7 @@ no_userdata_final_body() {
 	for provider in $PROVIDERS; do
 		CLOUD="$provider" atf_check \
 			-e not-match:"unknown" \
-			-e match:"bootstrap marked complete" \
+			-e match:"bootstrap_complete: done" \
 			tiny-cloud final
 		CLOUD="$provider" atf_check \
 			-e match:"bootstrap marked incomplete" \

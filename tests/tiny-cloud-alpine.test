@@ -38,7 +38,7 @@ set_network_config_network_interfaces_body() {
 
 	atf_check \
 		-o match:"rc-update" \
-		-e match:"set_network_interfaces .*done" \
+		-e match:"set_network_interfaces: done" \
 		tiny-cloud early
 	atf_check \
 		-o match:"auto eth1" \
