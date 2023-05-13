@@ -76,6 +76,7 @@ save_userdata_plain_body() {
 save_userdata_compressed_body() {
 	for comp in  gzip bzip2 xz lzma lzop lz4 zstd; do
 		# fake_userdata_nocloud will set PATH so dont run it in a subshell
+		rm -f var/lib/cloud/user-data
 		printf "%s\n" "#userdata" | $comp -c > tmpfile
 		fake_userdata_nocloud < tmpfile
 
