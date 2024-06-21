@@ -224,6 +224,16 @@ qemu-system-x86_64 -enable-kvm -m 1024 -nographic \
   -drive file=seed.iso
 ```
 
+Or with qemu from brew on MacOS
+```
+qemu-system-aarch64 -cpu host -machine virt,accel=hvf -m 1024 -nographic \
+  -bios /opt/homebrew/share/qemu/edk2-aarch64-code.fd \
+  -boot order=c,splash-time=0,menu=on \
+  -nic hostfwd=tcp::22222-:22 \
+  -cdrom ~/Downloads/alpine-virt-3.20.1-aarch64.iso \
+  -drive file=seed.iso
+```
+
 Login with ssh from separate console when you see the login prompt:
 ```
 ssh -p 2222 alpine@localhost
@@ -235,3 +245,4 @@ You should get the output:
 Welcome to tiny-cloud demo machine!
 alpine-vm:~$
 ```
+
