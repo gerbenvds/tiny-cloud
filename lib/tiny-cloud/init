@@ -73,7 +73,9 @@ init__expand_root() {
 		$MOCK partx -u "$volume"
 	fi
 	# resize filesystem
-	$MOCK resize2fs "$dev"
+	if [ -e "$dev" ] || [ -n "$MOCK" ]; then
+		$MOCK resize2fs "$dev"
+	fi
 }
 
 init__install_hotplugs() {
