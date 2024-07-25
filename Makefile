@@ -59,7 +59,10 @@ oci:
 
 nocloud:
 	install -Dm644 -t $(PREFIX)/lib/tiny-cloud/cloud/nocloud \
-		lib/tiny-cloud/cloud/nocloud/*
+		lib/tiny-cloud/cloud/nocloud/init \
+		lib/tiny-cloud/cloud/nocloud/imds
+	install -Dm755 -t $(PREFIX)/lib/tiny-cloud/cloud/nocloud \
+		lib/tiny-cloud/cloud/nocloud/autodetect
 
 incus:
 	install -Dm644 -t $(PREFIX)/lib/tiny-cloud/cloud/incus \
