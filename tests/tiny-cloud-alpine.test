@@ -16,6 +16,12 @@ init_tests \
 	userdata_user_missing_name \
 	userdata_create_default_user \
 	userdata_no_default_user \
+	userdata_users_default_user \
+	userdata_users_default_name_only \
+	userdata_users_name_only \
+	userdata_users_gecos \
+	userdata_users_homedir \
+	userdata_users_shell \
 	userdata_ssh_authorized_keys \
 	userdata_groups \
 	userdata_bootcmd \
@@ -146,6 +152,95 @@ userdata_no_default_user_body() {
 	atf_check \
 		-e match:"create_default_user: done" \
 		-o not-match:"adduser" \
+		tiny-cloud main
+}
+
+userdata_users_default_user_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - default
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"create_default_user: done" \
+		-o match:"adduser.*alpine" \
+		tiny-cloud main
+}
+
+userdata_users_default_name_only_body() {
+	# first specified user will replace default user
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - name: foo
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_users: done" \
+		-o match:"adduser.*foo" \
+		tiny-cloud main
+}
+
+userdata_users_name_only_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - default
+		  - name: foo
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_users: done" \
+		-o match:"adduser.*foo" \
+		tiny-cloud main
+}
+
+userdata_users_gecos_body() {
+	# first specified user will replace default user
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - default
+		  - name: foo
+		    gecos: Joe User
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_users: done" \
+		-o match:"adduser.*-g Joe User.*foo" \
+		tiny-cloud main
+}
+
+userdata_users_homedir_body() {
+	# first specified user will replace default user
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - default
+		  - name: foo
+		    homedir: /foo
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_users: done" \
+		-o match:"adduser.*-h /foo.*foo" \
+		tiny-cloud main
+}
+
+userdata_users_shell_body() {
+	# first specified user will replace default user
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - default
+		  - name: foo
+		    shell: /bin/zsh
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_users: done" \
+		-o match:"adduser.*-s /bin/zsh.*foo" \
 		tiny-cloud main
 }
 

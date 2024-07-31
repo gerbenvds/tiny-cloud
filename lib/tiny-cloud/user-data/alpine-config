@@ -4,7 +4,7 @@
 
 INIT_ACTIONS_MAIN="$(insert_before create_default_user userdata_user $INIT_ACTIONS_MAIN)"
 INIT_ACTIONS_MAIN="$(insert_after set_hostname \
-	"userdata_bootcmd userdata_groups userdata_write_files userdata_ntp userdata_apk_cache userdata_apk_repositories userdata_package_update userdata_package_upgrade userdata_packages" \
+	"userdata_bootcmd userdata_groups userdata_users userdata_write_files userdata_ntp userdata_apk_cache userdata_apk_repositories userdata_package_update userdata_package_upgrade userdata_packages" \
 	$INIT_ACTIONS_MAIN)"
 INIT_ACTIONS_MAIN="$(insert_after set_ssh_keys ssh_authorized_keys $INIT_ACTIONS_MAIN)"
 INIT_ACTIONS_FINAL="$INIT_ACTIONS_FINAL userdata_runcmd userdata_autoinstall"
@@ -245,6 +245,47 @@ init__userdata_groups() {
 	for i in $groups; do
 		local group="$(get_userdata groups/$i)"
 		$MOCK addgroup $group
+	done
+}
+
+in_list() {
+	local i needle="$1"
+	shift
+	for i in "$@"; do
+		if [ "$i" = "$needle" ]; then
+			return 0
+		fi
+	done
+	return 1
+}
+
+init__userdata_users() {
+	local users="$(get_userdata users)"
+	local name gecos homedir shell
+	for i in $users; do
+		local keys="$(get_userdata users/$i)"
+		if [ "$i" = 1 ] && [ "$keys" = "default" ]; then
+			continue
+		fi
+		if in_list name $keys; then
+			name="$(get_userdata users/$i/name)"
+		else
+			continue
+		fi
+		if in_list gecos $keys; then
+			gecos="$(get_userdata users/$i/gecos)"
+		fi
+		if in_list homedir $keys; then
+			homedir="$(get_userdata users/$i/homedir)"
+		fi
+		if in_list shell $keys; then
+			shell="$(get_userdata users/$i/shell)"
+		fi
+		if getent passwd "$user" >/dev/null; then
+			log -i -t "$phase" info "$ACTION: user $user already exists"
+		else
+			$MOCK adduser -D ${gecos:+-g "$gecos"} ${homedir:+-h "$homedir"} ${shell:+-s "$shell"} "$name"
+		fi
 	done
 }
 
