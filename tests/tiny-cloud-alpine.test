@@ -27,6 +27,7 @@ init_tests \
 	userdata_users_no_create_home \
 	userdata_users_groups \
 	userdata_users_lock_passwd \
+	userdata_users_doas \
 	userdata_users_ssh_authorized_keys \
 	userdata_ssh_authorized_keys \
 	userdata_groups \
@@ -330,6 +331,26 @@ userdata_users_lock_passwd_body() {
 		-e match:"userdata_users: done" \
 		-o not-match:"chpasswd -e" \
 		tiny-cloud main
+}
+
+userdata_users_doas_body() {
+	# first specified user will replace default user
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - none
+		  - name: foo
+		    doas: ["permit nopass foo"]
+	EOF
+	mkdir -p etc/doas.d
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_users: done" \
+		-o ignore \
+		tiny-cloud main
+	find .
+	grep "permit nopass foo" etc/doas.d/foo.conf \
+		|| atf_fail "etc/doas.d/foo.conf is not as expected"
 }
 
 userdata_users_ssh_authorized_keys_body() {

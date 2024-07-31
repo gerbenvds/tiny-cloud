@@ -331,6 +331,21 @@ init__userdata_users() {
 				$MOCK addgroup "$name" "$group"
 			done
 		fi
+		if in_list doas $keys; then
+			if [ -d "$ROOT/etc/doas.d" ]; then
+				touch "$ROOT/etc/doas.d/$name.conf"
+				chmod 660 "$ROOT/etc/doas.d/$name.conf"
+			fi
+			local j
+			for j in $(get_userdata users/$i/doas); do
+				local line="$(get_userdata users/$i/doas/$j)"
+				if [ -d "$ROOT/etc/doas.d" ]; then
+					echo "$line" >> "$ROOT/etc/doas.d/$name.conf"
+				elif [ -f "$ROOT/etc/doas.conf" ]; then
+					add_once "$ROOT/etc/doas.conf" "$line"
+				fi
+			done
+		fi
 	done
 }
 
