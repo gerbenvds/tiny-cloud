@@ -34,12 +34,14 @@ init__userdata_user() {
 	CLOUD_USER="${name:-$CLOUD_USER}"
 }
 
-init__ssh_authorized_keys() {
-	local sshkeys="$(get_userdata ssh_authorized_keys)"
+set_ssh_authorized_keys_for() {
+	local user="$1"
+	local userdata_path="$2"
+	local sshkeys="$(get_userdata $userdata_path)"
 	if [ -z "$sshkeys" ]; then
 		return
 	fi
-	local user="$CLOUD_USER"
+
 	local pwent="$(getent passwd "$user")"
 	if [ -z "$pwent" ]; then
 		log -i -t "$phase" err "$ACTION: failed to find user $user"
@@ -58,13 +60,19 @@ init__ssh_authorized_keys() {
 	chmod 600 "$keys_file"
 	$MOCK chown -R "$user:$group" "$ssh_dir"
 	for i in $sshkeys; do
-		local key="$(get_userdata ssh_authorized_keys/$i)"
+		local key="$(get_userdata $userdata_path/$i)"
 		if [ -n "$key" ]; then
 			echo "$key" >> "$keys_file"
 		fi
 	done
 }
 
+init__ssh_authorized_keys() {
+	if [ -z "$CLOUD_USER" ]; then
+		return
+	fi
+	set_ssh_authorized_keys_for "$CLOUD_USER" ssh_authorized_keys
+}
 
 init__userdata_bootcmd() {
 	# run bootcmd
@@ -285,6 +293,10 @@ init__userdata_users() {
 			log -i -t "$phase" info "$ACTION: user $user already exists"
 		else
 			$MOCK adduser -D ${gecos:+-g "$gecos"} ${homedir:+-h "$homedir"} ${shell:+-s "$shell"} "$name"
+		fi
+
+		if in_list ssh_authorized_keys $keys; then
+			set_ssh_authorized_keys_for "$name" users/$i/ssh_authorized_keys
 		fi
 	done
 }

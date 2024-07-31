@@ -22,6 +22,7 @@ init_tests \
 	userdata_users_gecos \
 	userdata_users_homedir \
 	userdata_users_shell \
+	userdata_users_ssh_authorized_keys \
 	userdata_ssh_authorized_keys \
 	userdata_groups \
 	userdata_bootcmd \
@@ -242,6 +243,30 @@ userdata_users_shell_body() {
 		-e match:"userdata_users: done" \
 		-o match:"adduser.*-s /bin/zsh.*foo" \
 		tiny-cloud main
+}
+
+userdata_users_ssh_authorized_keys_body() {
+	fake_bin getent <<-EOF
+		#!/bin/sh
+		echo "root:x:1000:1000:Linux User,,,:/root:/bin/sh"
+	EOF
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - default
+		  - name: root
+		    ssh_authorized_keys:
+              - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOIiHcbg/7ytfLFHUNLRgEAubFz/13SwXBOM/05GNZe4 user@example.com
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-o ignore \
+		-e match:"userdata_users: done" \
+		tiny-cloud main
+	find
+	cat root/.ssh/authorized_keys
+	atf_check -o match:"ssh-ed25519.*user@example.com" \
+		grep ssh-ed25519 root/.ssh/authorized_keys
 }
 
 userdata_ssh_authorized_keys_body() {
