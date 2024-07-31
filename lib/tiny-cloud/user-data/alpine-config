@@ -270,7 +270,8 @@ in_list() {
 init__userdata_users() {
 	local users="$(get_userdata users)"
 	for i in $users; do
-		local name gecos homedir shell system=false lock_passwd=true
+		local name gecos homedir shell
+		local system=false no_create_home=false lock_passwd=true
 		local keys="$(get_userdata users/$i)"
 		if [ "$i" = 1 ] && [ "$keys" = "default" ]; then
 			continue
@@ -292,6 +293,9 @@ init__userdata_users() {
 		if in_list system $keys; then
 			system="$(get_userdata users/$i/system)"
 		fi
+		if in_list no_create_home $keys; then
+			no_create_home="$(get_userdata users/$i/no_create_home)"
+		fi
 
 		if getent passwd "$user" >/dev/null; then
 			log -i -t "$phase" info "$ACTION: user $user already exists"
@@ -299,7 +303,10 @@ init__userdata_users() {
 			if [ "$system" != "true" ]; then
 				unset system
 			fi
-			$MOCK adduser -D ${gecos:+-g "$gecos"} ${homedir:+-h "$homedir"} ${shell:+-s "$shell"} ${system:+-S} "$name"
+			if [ "$no_create_home" != "true" ]; then
+				unset no_create_home
+			fi
+			$MOCK adduser -D ${gecos:+-g "$gecos"} ${homedir:+-h "$homedir"} ${shell:+-s "$shell"} ${system:+-S} ${no_create_home:+-H} "$name"
 		fi
 
 		if in_list lock_passwd $keys; then

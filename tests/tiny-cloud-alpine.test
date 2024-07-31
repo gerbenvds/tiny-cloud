@@ -23,6 +23,7 @@ init_tests \
 	userdata_users_homedir \
 	userdata_users_shell \
 	userdata_users_system \
+	userdata_users_no_create_home \
 	userdata_users_lock_passwd \
 	userdata_users_ssh_authorized_keys \
 	userdata_ssh_authorized_keys \
@@ -261,6 +262,22 @@ userdata_users_system_body() {
 	atf_check \
 		-e match:"userdata_users: done" \
 		-o match:"adduser.*-S.*foo" \
+		tiny-cloud main
+}
+
+userdata_users_no_create_home_body() {
+	# first specified user will replace default user
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - default
+		  - name: foo
+		    no_create_home: true
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_users: done" \
+		-o match:"adduser.*-H.*foo" \
 		tiny-cloud main
 }
 
