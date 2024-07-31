@@ -22,6 +22,7 @@ init_tests \
 	userdata_users_gecos \
 	userdata_users_homedir \
 	userdata_users_shell \
+	userdata_users_lock_passwd \
 	userdata_users_ssh_authorized_keys \
 	userdata_ssh_authorized_keys \
 	userdata_groups \
@@ -180,6 +181,7 @@ userdata_users_default_name_only_body() {
 	atf_check \
 		-e match:"userdata_users: done" \
 		-o match:"adduser.*foo" \
+		-o match:"chpasswd -e" \
 		tiny-cloud main
 }
 
@@ -242,6 +244,22 @@ userdata_users_shell_body() {
 	atf_check \
 		-e match:"userdata_users: done" \
 		-o match:"adduser.*-s /bin/zsh.*foo" \
+		tiny-cloud main
+}
+
+userdata_users_lock_passwd_body() {
+	# first specified user will replace default user
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - none
+		  - name: foo
+		    lock_passwd: false
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_users: done" \
+		-o not-match:"chpasswd -e" \
 		tiny-cloud main
 }
 

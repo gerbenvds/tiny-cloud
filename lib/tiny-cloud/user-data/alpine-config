@@ -269,8 +269,8 @@ in_list() {
 
 init__userdata_users() {
 	local users="$(get_userdata users)"
-	local name gecos homedir shell
 	for i in $users; do
+		local name gecos homedir shell lock_passwd=true
 		local keys="$(get_userdata users/$i)"
 		if [ "$i" = 1 ] && [ "$keys" = "default" ]; then
 			continue
@@ -293,6 +293,14 @@ init__userdata_users() {
 			log -i -t "$phase" info "$ACTION: user $user already exists"
 		else
 			$MOCK adduser -D ${gecos:+-g "$gecos"} ${homedir:+-h "$homedir"} ${shell:+-s "$shell"} "$name"
+		fi
+
+		if in_list lock_passwd $keys; then
+			lock_passwd="$(get_userdata users/$i/lock_passwd)"
+		fi
+
+		if [ "$lock_passwd" != "false" ]; then
+			echo "$name:*" | $MOCK chpasswd -e
 		fi
 
 		if in_list ssh_authorized_keys $keys; then
