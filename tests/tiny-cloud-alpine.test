@@ -16,6 +16,7 @@ init_tests \
 	userdata_user_missing_name \
 	userdata_create_default_user \
 	userdata_ssh_authorized_keys \
+	userdata_groups \
 	userdata_bootcmd \
 	userdata_write_files \
 	userdata_ntp \
@@ -175,6 +176,20 @@ userdata_bootcmd_body() {
 	atf_check \
 		-e match:"userdata_bootcmd: done" \
 		-o match:"^foo$" -o match:"^bar$" \
+		tiny-cloud main
+}
+
+userdata_groups_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		groups:
+		  - group1
+		  - group2
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_groups: done" \
+		-o match:"addgroup group1" -o match:"addgroup group2" \
 		tiny-cloud main
 }
 
