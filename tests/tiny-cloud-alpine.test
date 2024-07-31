@@ -22,6 +22,7 @@ init_tests \
 	userdata_users_gecos \
 	userdata_users_homedir \
 	userdata_users_shell \
+	userdata_users_primary_group \
 	userdata_users_system \
 	userdata_users_no_create_home \
 	userdata_users_groups \
@@ -247,6 +248,22 @@ userdata_users_shell_body() {
 	atf_check \
 		-e match:"userdata_users: done" \
 		-o match:"adduser.*-s /bin/zsh.*foo" \
+		tiny-cloud main
+}
+
+userdata_users_primary_group_body() {
+	# first specified user will replace default user
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users:
+		  - default
+		  - name: foo
+		    primary_group: wheel
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_users: done" \
+		-o match:"adduser.*-G wheel.*foo" \
 		tiny-cloud main
 }
 

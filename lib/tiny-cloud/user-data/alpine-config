@@ -270,7 +270,7 @@ in_list() {
 init__userdata_users() {
 	local users="$(get_userdata users)"
 	for i in $users; do
-		local name gecos homedir shell groups
+		local name gecos homedir shell primary_group groups
 		local system=false no_create_home=false lock_passwd=true
 		local keys="$(get_userdata users/$i)"
 		if [ "$i" = 1 ] && [ "$keys" = "default" ]; then
@@ -290,6 +290,9 @@ init__userdata_users() {
 		if in_list shell $keys; then
 			shell="$(get_userdata users/$i/shell)"
 		fi
+		if in_list primary_group $keys; then
+			primary_group="$(get_userdata users/$i/primary_group)"
+		fi
 		if in_list system $keys; then
 			system="$(get_userdata users/$i/system)"
 		fi
@@ -306,7 +309,7 @@ init__userdata_users() {
 			if [ "$no_create_home" != "true" ]; then
 				unset no_create_home
 			fi
-			$MOCK adduser -D ${gecos:+-g "$gecos"} ${homedir:+-h "$homedir"} ${shell:+-s "$shell"} ${system:+-S} ${no_create_home:+-H} "$name"
+			$MOCK adduser -D ${gecos:+-g "$gecos"} ${homedir:+-h "$homedir"} ${shell:+-s "$shell"} ${primary_group:+-G "$primary_group"} ${system:+-S} ${no_create_home:+-H} "$name"
 		fi
 
 		if in_list lock_passwd $keys; then
