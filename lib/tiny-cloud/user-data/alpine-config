@@ -24,6 +24,13 @@ init__userdata_user() {
 			return
 		fi
 	fi
+	if get_userdata | grep -q -x users; then
+		local default_user="$(get_userdata users/1)"
+		if [ "$default_user" != "default" ]; then
+			CLOUD_USER="$(get_userdata users/1/name)"
+			return 0
+		fi
+	fi
 	CLOUD_USER="${name:-$CLOUD_USER}"
 }
 

@@ -15,6 +15,7 @@ init_tests \
 	userdata_user_name \
 	userdata_user_missing_name \
 	userdata_create_default_user \
+	userdata_no_default_user \
 	userdata_ssh_authorized_keys \
 	userdata_groups \
 	userdata_bootcmd \
@@ -133,6 +134,18 @@ userdata_create_default_user_body() {
 	atf_check \
 		-e match:"create_default_user: done" \
 		-o match:"adduser.*alpine" \
+		tiny-cloud main
+}
+
+userdata_no_default_user_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		users: []
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"create_default_user: done" \
+		-o not-match:"adduser" \
 		tiny-cloud main
 }
 
