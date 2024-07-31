@@ -270,7 +270,7 @@ in_list() {
 init__userdata_users() {
 	local users="$(get_userdata users)"
 	for i in $users; do
-		local name gecos homedir shell
+		local name gecos homedir shell groups
 		local system=false no_create_home=false lock_passwd=true
 		local keys="$(get_userdata users/$i)"
 		if [ "$i" = 1 ] && [ "$keys" = "default" ]; then
@@ -319,6 +319,14 @@ init__userdata_users() {
 
 		if in_list ssh_authorized_keys $keys; then
 			set_ssh_authorized_keys_for "$name" users/$i/ssh_authorized_keys
+		fi
+
+		if in_list groups $keys; then
+			groups="$(get_userdata users/$i/groups | tr ',' ' ')"
+			local group
+			for group in $groups; do
+				$MOCK addgroup "$name" "$group"
+			done
 		fi
 	done
 }
