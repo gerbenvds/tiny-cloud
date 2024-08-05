@@ -182,3 +182,67 @@ attached/detached from the instance.
 An `ifupdown-ng` executor also syncs the interfaces' secondary IPv4 and IPV6
 addresses associated with those VNICs, if the cloud's IMDS provides that
 configuration data.
+
+## QEMU example with Alpine Linux
+
+Create the `meta-data`:
+
+```sh
+echo "hostname: alpine-vm" > meta-data
+```
+
+Create the `user-data`:
+```sh
+cat > user-data <<EOF
+#alpine-config
+ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOIiHcbg/7ytfLFHUNLRgEAubFz/13SwXBOM/05GNZe4 ncopa@ncopa-desktop
+apk:
+  repositories:
+    - base_url: https://dl-cdn.alpinelinux.org/alpine
+      repos:
+        - main
+        - community
+packages:
+  - tmux
+  - curl
+runcmd:
+  - echo "Welcome to tiny-cloud demo machine!" > /etc/motd
+EOF
+```
+
+Create an iso image with label `cidata`, so Alpine Linux finds it:
+```sh
+xorrisofs -R -J -V "cidata" -o seed.iso user-data meta-data
+```
+
+Boot qemu:
+```
+qemu-system-x86_64 -enable-kvm -m 1024 -nographic \
+  -nic user,hostfwd=tcp::2222-:22 \
+  -cdrom https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/alpine-virt-3.20.1-x86_64.iso \
+  -drive file=seed.iso
+```
+
+Or with qemu from brew on MacOS
+```
+qemu-system-aarch64 -cpu host -machine virt,accel=hvf -m 1024 -nographic \
+  -bios /opt/homebrew/share/qemu/edk2-aarch64-code.fd \
+  -boot order=c,splash-time=0,menu=on \
+  -nic hostfwd=tcp::22222-:22 \
+  -cdrom ~/Downloads/alpine-virt-3.20.1-aarch64.iso \
+  -drive file=seed.iso
+```
+
+Login with ssh from separate console when you see the login prompt:
+```
+ssh -p 2222 alpine@localhost
+```
+
+You should get the output:
+
+```
+Welcome to tiny-cloud demo machine!
+alpine-vm:~$
+```
+
