@@ -1,6 +1,6 @@
 PREFIX?=/
 
-SUBPACKAGES = core network openrc aws azure gcp oci nocloud incus
+SUBPACKAGES = core network openrc aws azure gcp hetzner incus nocloud oci scaleway
 
 .PHONY: check install $(SUBPACKAGES)
 
@@ -53,9 +53,15 @@ gcp:
 	install -Dm644 -t $(PREFIX)/lib/tiny-cloud/cloud/gcp \
 		lib/tiny-cloud/cloud/gcp/*
 
-oci:
-	install -Dm644 -t $(PREFIX)/lib/tiny-cloud/cloud/oci \
-		lib/tiny-cloud/cloud/oci/*
+hetzner:
+	install -Dm644 -t $(PREFIX)/lib/tiny-cloud/cloud/hetzner \
+		lib/tiny-cloud/cloud/hetzner/*
+
+incus:
+	install -Dm644 -t $(PREFIX)/lib/tiny-cloud/cloud/incus \
+		lib/tiny-cloud/cloud/incus/imds
+	install -Dm755 -t $(PREFIX)/lib/tiny-cloud/cloud/incus \
+		lib/tiny-cloud/cloud/incus/autodetect
 
 nocloud:
 	install -Dm644 -t $(PREFIX)/lib/tiny-cloud/cloud/nocloud \
@@ -64,11 +70,13 @@ nocloud:
 	install -Dm755 -t $(PREFIX)/lib/tiny-cloud/cloud/nocloud \
 		lib/tiny-cloud/cloud/nocloud/autodetect
 
-incus:
-	install -Dm644 -t $(PREFIX)/lib/tiny-cloud/cloud/incus \
-		lib/tiny-cloud/cloud/incus/imds
-	install -Dm755 -t $(PREFIX)/lib/tiny-cloud/cloud/incus \
-		lib/tiny-cloud/cloud/incus/autodetect
+oci:
+	install -Dm644 -t $(PREFIX)/lib/tiny-cloud/cloud/oci \
+		lib/tiny-cloud/cloud/oci/*
+
+scaleway:
+	install -Dm644 -t $(PREFIX)/lib/tiny-cloud/cloud/scaleway \
+		lib/tiny-cloud/cloud/scaleway/*
 
 check: tests/Kyuafile Kyuafile
 	kyua --variable parallelism=$(shell nproc) test || (kyua report --verbose && exit 1)
