@@ -7,13 +7,11 @@
 . "$LIBDIR/tiny-cloud/common"
 
 : "${SKIP_INIT_ACTIONS:=}"
-: "${HOTPLUG_TYPE:=mdev}"
 
 ### default phase actions (without leading 'init__')
 
 DEFAULT_ACTIONS_BOOT="
 	expand_root
-	install_hotplugs
 	set_ephemeral_network
 	set_default_interfaces
 	enable_sshd
@@ -76,34 +74,6 @@ init__expand_root() {
 	if [ -e "$dev" ] || [ -n "$MOCK" ]; then
 		$MOCK resize2fs "$dev"
 	fi
-}
-
-init__install_hotplugs() {
-	local level result rc=0
-
-	[ ! -n "$HOTPLUG_MODULES" ] && return
-	if [ -f "$LIBDIR/tiny-cloud/$HOTPLUG_TYPE" ]; then
-		. "$LIBDIR/tiny-cloud/$HOTPLUG_TYPE"
-	fi
-
-	for module in $HOTPLUG_MODULES; do
-		result='unknown'
-		level='err'
-		printf "      >> " >&2
-		log -i -t "$phase/$ACTION" info "$module: installing"
-		if type "mod__$module" | grep -q -w "function"; then
-			if "mod__$module"; then
-				result='installed'
-				level='info'
-			else
-				result='failed'
-				rc=1
-			fi
-		fi
-		printf "      >> " >&2
-		log -i -t "$phase/$ACTION" info "$module: $result"
-	done
-	return $rc
 }
 
 # collect ethernet interfaces, sorted by index

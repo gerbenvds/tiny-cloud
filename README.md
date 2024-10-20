@@ -11,10 +11,13 @@ works with multiple cloud providers.  Currently, the following are supported:
 * [AWS](https://aws.amazon.com) - Amazon Web Services
 * [Azure](https://azure.microsoft.com) - Microsoft Azure
 * [GCP](https://cloud.google.com) - Google Cloud Platform
-* [OCI](https://cloud.oracle.com) - Oracle Cloud Infrastructure
+* [Hetzner](https://www.hetzner.com)
+* [Incus](https://linuxcontainers.org/incus)
 * [NoCloud](
   https://cloudinit.readthedocs.io/en/latest/reference/datasources/nocloud.html
   ) - cloud-init's NoCloud AWS-compatible user provided data source
+* [OCI](https://cloud.oracle.com) - Oracle Cloud Infrastructure
+  [Scaleway](https://www.scaleway.com)
 
 Tiny Cloud is also used for Alpine Linux's experimental "auto-install" feature.
 
@@ -34,10 +37,6 @@ instance:
   runlevel
 * mark the bootstrap of the instance as "complete"
 
-Optional features, which may not be universally necessary:
-* manage hotpluggable virtual network interfaces
-* sync IMDS-provided secondary IPv4 and IPv6 network configuration
-
 Other cloud- and user-data-specific actions may also occur.
 
 Also included is a handy `imds` client script for easy access to an instance's
@@ -54,8 +53,6 @@ As Tiny Cloud is meant to be tiny, it has few dependencies:
 * [`yx`](https://gitlab.com/tomalok/yx) (for extracting data from YAML files)
 
 Optional dependencies:
-* `ifupdown-ng` (for network management)
-* `iproute2-minimal` (for syncing IPv4/IPv6 from IMDS)
 * `nvme-cli` (for AWS nitro NVMe symlinks)
 
 _Tiny Cloud has been developed specifically for use with the
@@ -93,9 +90,12 @@ By default, Tiny Cloud expects configuration at `/etc/tiny-cloud.conf`,
 The stock [lib/tiny-cloud/tiny-cloud.conf`](lib/tiny-cloud/tiny-cloud.conf)
 file contains details of all tuneable settings.
 
-_Because Tiny Cloud does not currently do auto-detection, you **MUST** set a
-configuration value for `CLOUD` indicating which cloud provider will be used.
-Current valid values are `aws`, `azure`, `gcp`, `oci`, and `nocloud`._
+_Because Tiny Cloud does not universally do auto-detection, you may need to set
+a configuration value for `CLOUD` indicating which cloud provider will be used.
+Current valid values are `aws`, `azure`, `gcp`, `hetzner`, `incus`, `nocloud`,
+`oci`, and `scaleway`.  A value of `auto` will attempt to auto-detect which
+cloud provider the instance is running on -- currently, only `incus` and
+`nocloud` support auto-detection._
 
 ## Operation
 
@@ -171,14 +171,3 @@ To check the status of the Tiny Cloud bootstrap, use...
 tiny-cloud --bootstrap status
 ```
 ...which will either respond with `complete` or `incomplete`
-
-## Cloud Hotplug Modules
-
-### `vnic_eth_hotplug`
-
-This hotplug module adds and removes ethernet interfaces as virtual NICs are
-attached/detached from the instance.
-
-An `ifupdown-ng` executor also syncs the interfaces' secondary IPv4 and IPV6
-addresses associated with those VNICs, if the cloud's IMDS provides that
-configuration data.

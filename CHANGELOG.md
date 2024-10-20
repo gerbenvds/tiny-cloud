@@ -1,12 +1,21 @@
 # CHANGELOG
 
+## 2024-10-XX - Tiny Cloud v3.0.8
+
+* Officially add Makefile targets and flesh out tests for newer cloud modules:
+  `hetzner` (@hmrodrigues), `incus` (@ncopa), and `scaleway` (@hmrodrigues).
+* Remove deprecated hotplug modules.  `nvme-ebs-symlinks` has been deprecated
+  since v3.0.0, and `imds-net-sync` hasn't been supported for AWS since
+  tiny-cloud-network-2.2.2-r0 in Alpine Linux 3.17.
+* Remove code related to the installation/testing of hotplug modules.
+
 ## 2023-09-25 - Tiny Cloud v3.0.2
 
 * Replace non-functioning `tiny-cloud --setup` with working `--enable` and
   `--disable` to enable/disable the set of Tiny Cloud init scripts.
 * Reload user-data if bootstrap is incomplete, even if previous user-data file
   exists.
-* Init actions that fail sould cause the `tiny-cloud` to also terminate with an
+* Init actions that fail should cause `tiny-cloud` to also terminate with an
   error.
 
 ## 2023-06-12 - Tiny Cloud v3.0.1

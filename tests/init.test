@@ -11,7 +11,6 @@ lib="$srcdir"/lib/tiny-cloud/init
 init_tests \
 	expand_root \
 	expand_root_partition \
-	install_hotplugs_fail \
 	ethernets \
 	find_first_interface_up \
 	auto_detect_ethernet_interface \
@@ -58,12 +57,6 @@ expand_root_partition_body() {
 			-o match:"resize2fs /dev/nvme0n1p2" \
 			sh -c ". $lib; init__expand_root"
 	done
-}
-
-install_hotplugs_fail_body() {
-	CLOUD=aws atf_check -s not-exit:0 \
-		-e match:"vnic_eth_hotplug: failed" \
-		sh -c ". $lib; HOTPLUG_MODULES='vnic_eth_hotplug'; init__install_hotplugs"
 }
 
 ethernets_body() {

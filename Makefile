@@ -1,6 +1,6 @@
 PREFIX?=/
 
-SUBPACKAGES = core network openrc aws azure gcp hetzner incus nocloud oci scaleway
+SUBPACKAGES = core openrc aws azure gcp hetzner incus nocloud oci scaleway
 
 .PHONY: check install $(SUBPACKAGES)
 
@@ -12,7 +12,6 @@ core:
 	install -Dm644 -t "$(PREFIX)"/lib/tiny-cloud \
 		lib/tiny-cloud/common \
 		lib/tiny-cloud/init \
-		lib/tiny-cloud/mdev \
 		lib/tiny-cloud/tiny-cloud.conf
 	install -Dm644 -t "$(PREFIX)"/lib/tiny-cloud/user-data \
 		lib/tiny-cloud/user-data/alpine-config \
@@ -24,24 +23,11 @@ core:
 	install -Dm755 -t "$(PREFIX)"/sbin \
 		sbin/tiny-cloud
 
-network:
-	install -Dm644 -t "$(PREFIX)"/etc/network/interfaces.d \
-		etc/network/interfaces.d/*
-	install -Dm755 -t "$(PREFIX)"/lib/mdev \
-		lib/mdev/vnic-eth-hotplug
-	install -Dm755 -t "$(PREFIX)"/sbin \
-		sbin/assemble-interfaces \
-		sbin/imds-net-sync
-	install -Dm755 -t "$(PREFIX)"/usr/libexec/ifupdown-ng \
-		usr/libexec/ifupdown-ng/imds
-
 openrc:
 	install -Dm755 -t "$(PREFIX)"/etc/init.d \
 		dist/openrc/*
 
 aws:
-	install -Dm755 -t "$(PREFIX)"/lib/mdev \
-		lib/mdev/nvme-ebs-links
 	install -Dm644 -t "$(PREFIX)"/lib/tiny-cloud/cloud/aws \
 		lib/tiny-cloud/cloud/aws/*
 
