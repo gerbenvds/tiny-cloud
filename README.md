@@ -11,13 +11,13 @@ works with multiple cloud providers.  Currently, the following are supported:
 * [AWS](https://aws.amazon.com) - Amazon Web Services
 * [Azure](https://azure.microsoft.com) - Microsoft Azure
 * [GCP](https://cloud.google.com) - Google Cloud Platform
-* [Hetzner](https://www.hetzner.com)
-* [Incus](https://linuxcontainers.org/incus)
+* [Hetzner](https://www.hetzner.com) - Hetzner Cloud
+* [Incus](https://linuxcontainers.org/incus) - Incus Containers and Virtual Machines
 * [NoCloud](
   https://cloudinit.readthedocs.io/en/latest/reference/datasources/nocloud.html
   ) - cloud-init's NoCloud AWS-compatible user provided data source
 * [OCI](https://cloud.oracle.com) - Oracle Cloud Infrastructure
-  [Scaleway](https://www.scaleway.com)
+  [Scaleway](https://www.scaleway.com) - Scaleway Cloud
 
 Tiny Cloud is also used for Alpine Linux's experimental "auto-install" feature.
 
@@ -51,9 +51,6 @@ As Tiny Cloud is meant to be tiny, it has few dependencies:
 * `partx`
 * `sfdisk`
 * [`yx`](https://gitlab.com/tomalok/yx) (for extracting data from YAML files)
-
-Optional dependencies:
-* `nvme-cli` (for AWS nitro NVMe symlinks)
 
 _Tiny Cloud has been developed specifically for use with the
 [Alpine Cloud Images](
