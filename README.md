@@ -17,7 +17,7 @@ works with multiple cloud providers.  Currently, the following are supported:
   https://cloudinit.readthedocs.io/en/latest/reference/datasources/nocloud.html
   ) - cloud-init's NoCloud provider (AWS-compatible metadata)
 * [OCI](https://cloud.oracle.com) - Oracle Cloud Infrastructure
-  [Scaleway](https://www.scaleway.com) - Scaleway Cloud
+* [Scaleway](https://www.scaleway.com) - Scaleway Cloud
 
 Tiny Cloud is also used for Alpine Linux's experimental "auto-install" feature.
 
