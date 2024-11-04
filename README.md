@@ -15,7 +15,7 @@ works with multiple cloud providers.  Currently, the following are supported:
 * [Incus](https://linuxcontainers.org/incus) - Incus Containers and Virtual Machines
 * [NoCloud](
   https://cloudinit.readthedocs.io/en/latest/reference/datasources/nocloud.html
-  ) - cloud-init's NoCloud AWS-compatible user provided data source
+  ) - cloud-init's NoCloud provider (AWS-compatible metadata)
 * [OCI](https://cloud.oracle.com) - Oracle Cloud Infrastructure
   [Scaleway](https://www.scaleway.com) - Scaleway Cloud
 
@@ -37,7 +37,7 @@ instance:
   runlevel
 * mark the bootstrap of the instance as "complete"
 
-Other cloud- and user-data-specific actions may also occur.
+Other cloud specific and user-data handler specific actions may also occur.
 
 Also included is a handy `imds` client script for easy access to an instance's
 IMDS data.
@@ -84,7 +84,7 @@ That's it!  On the next boot, Tiny Cloud will bootstrap the instance.
 ## Configuration
 
 By default, Tiny Cloud expects configuration at `/etc/tiny-cloud.conf`,
-The stock [lib/tiny-cloud/tiny-cloud.conf`](lib/tiny-cloud/tiny-cloud.conf)
+The stock [`lib/tiny-cloud/tiny-cloud.conf`](lib/tiny-cloud/tiny-cloud.conf)
 file contains details of all tuneable settings.
 
 _Because Tiny Cloud does not universally do auto-detection, you may need to set
@@ -103,9 +103,9 @@ instance in four phases...
 ### Boot Phase
 
 This phase does not depend on the cloud provider's Instance Meta-Data Service
-(IMDS), and does not require networking to be up.  `mdev` hotplug modules are
-installed (if any), default networking confinguration is set up, `sshd` is
-enabled (but not started), and the root partition is expanded.
+(IMDS), and does not require networking to be up.  Default networking
+confinguration is set up, `sshd` is enabled (but not started), and the root
+partition is expanded.
 
 ### Early Phase
 
@@ -133,7 +133,7 @@ phase.
 
 The very last thing to be run in the **default** runlevel this phase will
 execute the saved User-Data, if it is a script starting with `#!`; its output
-(combined STDOUT and STDER) and exit code are saved to `/var/log/user-data.log`
+(combined STDOUT and STDERR) and exit code are saved to `/var/log/user-data.log`
 and `/var/log/user-data.exit`.
 
 Additional final phase actions may be taken if there is a User-Data handler

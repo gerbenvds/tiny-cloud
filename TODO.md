@@ -2,7 +2,11 @@
 
 ## SOON-ish
 
+* Move things around a little for the "/usr merge" project.
+
 * Support cloud auto-detection, where it's possible to do so.
+
+* Test improvements - each user-data handler should be tested with each cloud.
 
 ## FUTURE
 
