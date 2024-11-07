@@ -4,6 +4,7 @@
 
 # NOTE: alpine-config extends cloud-config
 
+: "${PREFIX:=/usr}"
 : "${LIBDIR:=$PREFIX/lib}"
 . "${LIBDIR}/tiny-cloud/user-data/cloud-config"
 

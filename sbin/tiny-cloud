@@ -5,6 +5,7 @@
 
 set -e
 
+: "${PREFIX:=/usr}"
 : "${LIBDIR:=$PREFIX/lib}"
 . "$LIBDIR/tiny-cloud/common"
 

@@ -1,4 +1,0 @@
-auto %%
-iface %%
-  use dhcp
-  use imds

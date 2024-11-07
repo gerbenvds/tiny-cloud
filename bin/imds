@@ -5,6 +5,7 @@
 
 ### configuration, common functions
 
+: "${PREFIX:=/usr}"
 : "${LIBDIR:=$PREFIX/lib}"
 . "$LIBDIR/tiny-cloud/common"
 

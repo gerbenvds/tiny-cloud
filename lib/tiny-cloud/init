@@ -3,6 +3,7 @@
 # shellcheck shell=sh
 
 # set defaults
+: "${PREFIX:=/usr}"
 : "${LIBDIR:=$PREFIX/lib}"
 . "$LIBDIR/tiny-cloud/common"
 
