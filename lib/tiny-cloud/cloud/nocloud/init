@@ -9,7 +9,7 @@ set_resolv_conf() {
 	local nameservers="$(imds meta-data/resolv_conf/nameservers)"
 	for i in $nameservers; do
 		local server="$(imds meta-data/resolv_conf/nameservers/$i)"
-		add_once "$ROOT"/etc/resolv.conf "nameserver $server"
+		add_once "$ETC"/resolv.conf "nameserver $server"
 	done
 }
 
@@ -22,8 +22,8 @@ want_ephemeral_network() {
 	if has_ipv4_address; then
 		return 1
 	fi
-	for i in $(cat "$ROOT"/proc/cmdline 2>/dev/null) \
-			$(cat "$ROOT"/sys/class/dmi/id/product_serial 2>/dev/null); do
+	for i in $(cat "$PROC"/cmdline 2>/dev/null) \
+			$(cat "$SYS"/class/dmi/id/product_serial 2>/dev/null); do
 		case "$i" in
 			"ds=nocloud;"*)
 				for kv in $(echo "${i#*;}" | tr \; ' '); do
@@ -45,13 +45,13 @@ want_ephemeral_network() {
 
 init__set_network_interfaces() {
 	local interfaces="$(imds meta-data/network-interfaces)"
-	mkdir -p "$ROOT"/etc/network
+	mkdir -p "$ETC"/network
 	if [ -n "$interfaces" ]; then
-		printf "%s\n" "$interfaces" > "$ROOT"/etc/network/interfaces
-	elif ! [ -f "$ROOT"/etc/network/interfaces ]; then
+		printf "%s\n" "$interfaces" > "$ETC"/network/interfaces
+	elif ! [ -f "$ETC"/network/interfaces ]; then
 		init__set_default_interfaces
 	fi
-	if ! grep -q dhcp "$ROOT"/etc/network/interfaces; then
+	if ! grep -q dhcp "$ETC"/network/interfaces; then
 		set_resolv_conf
 	fi
 }

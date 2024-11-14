@@ -32,31 +32,12 @@ DEFAULT_ACTIONS_FINAL=""
 : "${INIT_ACTIONS_MAIN=$DEFAULT_ACTIONS_MAIN}"
 : "${INIT_ACTIONS_FINAL=$DEFAULT_ACTIONS_FINAL}"
 
-# try to ensure existence of output directories, but otherwise don't panic
-[ ! -d "$TINY_CLOUD_LOGS" ] && mkdir -p "$TINY_CLOUD_LOGS" || true
-[ ! -d "$TINY_CLOUD_VAR" ] && mkdir -p "$TINY_CLOUD_VAR" || true
-
-# autodetect cloud
-if [ "$CLOUD" = "auto" ]; then
-	CLOUD=$(cat "$TINY_CLOUD_VAR"/.autodetect 2>/dev/null) || {
-		CLOUD=$(
-			for i in "$LIBDIR"/tiny-cloud/cloud/*/autodetect; do
-				if [ -f "$i" ]; then
-					"$i"
-				fi
-			done | sort -n | cut -d' ' -f2 | head -n 1
-		)
-		: ${CLOUD:=unknown}
-		printf "%s\n" "$CLOUD" > "$TINY_CLOUD_VAR"/.autodetect
-	}
-fi
-
 ### standard boot phase functions...
 
 init__expand_root() {
-	local dev=$(awk '$2 == "/" {print $1}' "$ROOT"/proc/mounts 2>/dev/null)
-	local filesystem=$(awk '$2 == "/" {print $3}' "$ROOT"/proc/mounts 2>/dev/null)
-	local partition=$(cat "$ROOT/sys/class/block/${dev#/dev/}/partition" 2>/dev/null)
+	local dev=$(awk '$2 == "/" {print $1}' "$PROC"/mounts 2>/dev/null)
+	local filesystem=$(awk '$2 == "/" {print $3}' "$PROC"/mounts 2>/dev/null)
+	local partition=$(cat "$SYS/class/block/${dev#/dev/}/partition" 2>/dev/null)
 
 	# only support ext2/ext3/ext4 for now
 	case "$filesystem" in
@@ -66,7 +47,7 @@ init__expand_root() {
 
 	if [ -n "$partition" ]; then
 		# it's a partition, resize it
-		local volume=$(readlink -f "$ROOT/sys/class/block/${dev#/dev/}/..")
+		local volume=$(readlink -f "$SYS/class/block/${dev#/dev/}/..")
 		volume="/dev/${volume##*/}"
 		echo ", +" | $MOCK sfdisk -q --no-reread -N "$partition" "$volume"
 		$MOCK partx -u "$volume"
@@ -79,7 +60,7 @@ init__expand_root() {
 
 # collect ethernet interfaces, sorted by index
 ethernets() {
-	for i in "$ROOT/sys/class/net/"*; do
+	for i in "$SYS/class/net/"*; do
 		local iface="${i##*/}"
 		case "$iface" in
 			eth*) echo "$(cat "$i/ifindex") $iface";;
@@ -93,7 +74,7 @@ find_first_interface_up() {
 	[ $# -eq 0 ] && return
 	while [ $n -le ${TINY_CLOUD_LINK_WAIT_MAX:-10} ]; do
 		for i in "$@"; do
-			if [ "$(cat "$ROOT/sys/class/net/$i/operstate")" = "up" ]; then
+			if [ "$(cat "$SYS/class/net/$i/operstate")" = "up" ]; then
 				echo "$i"
 				return
 			fi
@@ -148,16 +129,16 @@ init__set_ephemeral_network() {
 }
 
 init__set_default_interfaces() {
-	if [ -f "$ROOT"/etc/network/interfaces ]; then
+	if [ -f "$ETC"/network/interfaces ]; then
 		log -i -t "$phase" info "$ACTION: already set up"
 		return
 	fi
 
-	mkdir -p "$ROOT/etc/network"
+	mkdir -p "$ETC/network"
 	printf "%s\n%s\n\n" \
 		"auto lo" \
 		"iface lo inet loopback" \
-		> "$ROOT/etc/network/interfaces"
+		> "$ETC/network/interfaces"
 
 	local iface="$(auto_detect_ethernet_interface)"
 	if [ -z "$iface" ]; then
@@ -167,7 +148,7 @@ init__set_default_interfaces() {
 	printf "%s\n%s\n\t%s\n\n" \
 		"auto $iface" \
 		"iface $iface" \
-		"use dhcp"  >> "$ROOT/etc/network/interfaces"
+		"use dhcp"  >> "$ETC/network/interfaces"
 }
 
 init__create_default_user() {
@@ -188,12 +169,12 @@ init__create_default_user() {
 	echo "$user:*" | $MOCK chpasswd -e
 
 	# setup sudo and/or doas
-	if [ -d "$ROOT/etc/sudoers.d" ]; then
-		echo '%wheel ALL=(ALL) NOPASSWD: ALL' > "$ROOT/etc/sudoers.d/wheel"
+	if [ -d "$ETC/sudoers.d" ]; then
+		echo '%wheel ALL=(ALL) NOPASSWD: ALL' > "$ETC/sudoers.d/wheel"
 	fi
-	if [ -d "$ROOT/etc/doas.d" ]; then
+	if [ -d "$ETC/doas.d" ]; then
 		echo 'permit nopass :wheel' > "$TARGET/etc/doas.d/wheel.conf"
-	elif [ -f "$ROOT/etc/doas.conf" ]; then
+	elif [ -f "$ETC/doas.conf" ]; then
 		add_once "$TARGET/etc/doas.conf" "permit nopass :wheel"
 	fi
 }
@@ -247,10 +228,10 @@ init__set_hostname() {
 		return 1
 	fi
 
-	mkdir -p "$ROOT"/etc
-	echo "$host" > "$ROOT"/etc/hostname
-	$MOCK hostname -F "$ROOT"/etc/hostname
-	echo -e "127.0.1.1\t$fqdn $host" >> "$ROOT"/etc/hosts
+	mkdir -p "$ETC"
+	echo "$host" > "$ETC"/hostname
+	$MOCK hostname -F "$ETC"/hostname
+	echo -e "127.0.1.1\t$fqdn $host" >> "$ETC"/hosts
 }
 
 init__set_ssh_keys() {

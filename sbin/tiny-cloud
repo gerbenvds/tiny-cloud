@@ -49,15 +49,15 @@ while true; do
 		-[ED]|--enable|--disable)	# just openrc for now
 			: "${ROOT:=}"	# for mounted volumes
 			# always start with a clean slate
-			rm -f "$ROOT"/etc/runlevels/*/tiny-cloud*
+			rm -f "$ETC"/runlevels/*/tiny-cloud*
 			log -i info "- tiny-cloud* services removed from all runlevels"
 			if [ "$1" = '-D' ] || [ "$1" = '--disable' ]; then
 				exit 0
 			fi
-			ln -s /etc/init.d/tiny-cloud-boot "$ROOT"/etc/runlevels/boot
+			ln -s /etc/init.d/tiny-cloud-boot "$ETC"/runlevels/boot
 			log -i info "+ tiny-cloud-boot service added to boot runlevel"
 			for p in early main final; do
-				ln -s "/etc/init.d/tiny-cloud-$p" "$ROOT"/etc/runlevels/default
+				ln -s "/etc/init.d/tiny-cloud-$p" "$ETC"/runlevels/default
 				log -i info "+ tiny-cloud-$p service added to default runlevel"
 			done
 			exit 0;;
@@ -75,7 +75,7 @@ case "$phase" in
 	*) usage >&2; exit 1;;
 esac
 
-if [ -e "$ROOT"/etc/tiny-cloud.disabled ]; then
+if [ -e "$ETC"/tiny-cloud.disabled ]; then
 	log -i -t "$phase" info "tiny-cloud disabled"
 	exit 0
 fi

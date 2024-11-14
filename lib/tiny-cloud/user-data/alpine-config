@@ -21,24 +21,24 @@ init__userdata_apk_cache() {
 	case "$cache" in
 		/*) cache="../..$cache";;
 	esac
-	mkdir -p "$ROOT"/etc/apk
-	ln -sf "$cache" "$ROOT"/etc/apk/cache
+	mkdir -p "$ETC"/apk
+	ln -sf "$cache" "$ETC"/apk/cache
 }
 
 init__userdata_apk_repositories() {
 	local apk="$(get_userdata apk)"
-	if [ -z "$apk" ] && ! [ -e "$ROOT"/etc/apk/repositories ]; then
+	if [ -z "$apk" ] && ! [ -e "$ETC"/apk/repositories ]; then
 		$MOCK setup-apkrepos -1 -c
 		return
 	fi
 	local repositories="$(get_userdata apk/repositories)"
-	mkdir -p "$ROOT"/etc/apk
+	mkdir -p "$ETC"/apk
 	for r in $repositories; do
 		local baseurl="$(get_userdata apk/repositories/$r/base_url)"
 		local repos="$(get_userdata apk/repositories/$r/repos)"
 		local version="$(get_userdata apk/repositories/$r/version)"
 		if [ -z "$version" ]; then
-			local version_id=$( . "$ROOT"/etc/os-release 2>/dev/null && echo "$VERSION_ID")
+			local version_id=$( . "$ETC"/os-release 2>/dev/null && echo "$VERSION_ID")
 			case "$version_id" in
 				edge*|*_alpha*) version="edge";;
 				[0-9]*.[0-9]*.[0-9]*) version="v${version_id%.*}";;
@@ -49,14 +49,14 @@ init__userdata_apk_repositories() {
 		fi
 		for repo in $repos; do
 			local uri="${baseurl%/}/$(get_userdata apk/repositories/$r/repos/$repo)"
-			add_once "$ROOT"/etc/apk/repositories "$uri"
+			add_once "$ETC"/apk/repositories "$uri"
 		done
 	done
 }
 
 find_biggest_empty_disk() {
 	local d p
-	for d in  "$ROOT"/sys/class/block/*/device; do
+	for d in  "$SYS"/class/block/*/device; do
 		p=${d%/device}
 		if [ -e "$p"/size ] && [ -z "$(blkid /dev/${p##*/})" ]; then
 			echo "$(cat $p/size) ${p##*/}"
@@ -69,7 +69,7 @@ init__userdata_autoinstall() {
 	if [ "$autoinstall" = "true" ]; then
 		local disk="$(find_biggest_empty_disk)"
 		if [ -n "$disk" ]; then
-			rm -f "$ROOT"/etc/runlevels/*/tiny-cloud*
+			rm -f "$ETC"/runlevels/*/tiny-cloud*
 			$MOCK lbu include /root/.ssh /home
 			$MOCK ERASE_DISKS=/dev/$disk setup-disk -m sys /dev/$disk
 			# TODO: make reboot configurable

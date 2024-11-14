@@ -3,11 +3,58 @@
 # shellcheck shell=sh
 
 # set defaults
-[ -f "$ROOT/etc/tiny-cloud.conf" ] && . "$ROOT/etc/tiny-cloud.conf"
+: "${ETC:=$ROOT/etc}"
+: "${PROC:=$ROOT/proc}"
+: "${SYS:=$ROOT/sys}"
+[ -f "$ETC/tiny-cloud.conf" ] && . "$ETC/tiny-cloud.conf"
 : "${CLOUD:=auto}"
 : "${CLOUD_USER:=alpine}"
-: "${TINY_CLOUD_LOGS:=$ROOT/var/log}"
-: "${TINY_CLOUD_VAR:=$ROOT/var/lib/cloud}"
+mkdir -p "${TINY_CLOUD_LOGS:=$ROOT/var/log}"
+mkdir -p "${TINY_CLOUD_VAR:=$ROOT/var/lib/cloud}"
+
+lower() { tr 'A-Z' 'a-z'; }
+line_has_k() {
+	# <key> [<file>] - line(s) in stdin/<file> have <key> defined?
+	cat "${2:--}" 2>/dev/null | xargs -n1 | cut -d= -f1 | grep -q "^$1$"
+}
+line_kval() {
+	# <key> [<file>] [<chars>] - <key> value(s) from stdin/<file> line(s)
+	#	replace output <chars> with spaces (suitable for "sub-kv" situations)
+	cat "${2:--}" 2>/dev/null | xargs -n1 | grep "^$1=" | cut -d= -f2- | paste -sd' ' | tr "$3" ' '
+}
+
+if [ "$CLOUD" = "auto" ]; then
+	# previously detected?
+	CLOUD=$(cat "$TINY_CLOUD_VAR"/.autodetect 2>/dev/null) || {
+		# try kernel cmdline & DMI product serial
+		for F in "$PROC/cmdline" "$SYS/class/dmi/id/product_serial"; do
+			CLOUD=$(line_kval tinycloud "$F" : | line_kval cloud)
+			[ -z "$CLOUD" ] && CLOUD=$(line_kval ds "$F" ';' | cut -d' ' -f1 | lower)
+			[ -n "$CLOUD" ] && break
+		done
+		if [ -n "$CLOUD" ]; then
+			# convert cloud-init cloud names
+			case "$CLOUD" in
+				ec2) CLOUD=aws;;
+				gce) CLOUD=gcp;;
+				nocloud-net) CLOUD=nocloud;;
+				oracle) CLOUD=oci;;
+			esac
+		else
+			# try all the autodetects, sorted by confidence...
+			CLOUD=$(
+				for i in "$LIBDIR"/tiny-cloud/cloud/*/autodetect; do
+					[ -x "$i" ] && "$i"
+				done | sort -n | cut -d' ' -f2 | head -n 1
+			)
+		fi
+		if [ -z "$CLOUD" ] || [ ! -d "$LIBDIR/tiny-cloud/cloud/$CLOUD" ]; then
+			CLOUD=unknown
+		else
+			printf "%s\n" "$CLOUD" > "$TINY_CLOUD_VAR"/.autodetect
+		fi
+	}
+fi
 
 log() {
 	local facility="local7"

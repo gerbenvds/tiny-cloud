@@ -84,7 +84,7 @@ _imds_ssh_keys() {
 	done | sort -u
 }
 
-_imds_nic_index() { cat "/sys/class/net/$1/address"; }
+_imds_nic_index() { cat "$SYS/class/net/$1/address"; }
 
 ### load cloud-specific variables and functions
 
