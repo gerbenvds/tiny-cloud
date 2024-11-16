@@ -14,10 +14,7 @@ core:
 		lib/tiny-cloud/init \
 		lib/tiny-cloud/tiny-cloud.conf
 	install -Dm644 -t "$(PREFIX)"/usr/lib/tiny-cloud/user-data \
-		lib/tiny-cloud/user-data/alpine-config \
-		lib/tiny-cloud/user-data/missing \
-		lib/tiny-cloud/user-data/script \
-		lib/tiny-cloud/user-data/unknown
+		lib/tiny-cloud/user-data/*
 	install -Dm644 lib/tiny-cloud/tiny-cloud.conf \
 		"$(PREFIX)"/etc/tiny-cloud.conf
 	install -Dm755 -t "$(PREFIX)"/usr/sbin \
