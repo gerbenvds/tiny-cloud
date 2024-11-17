@@ -27,14 +27,17 @@ openrc:
 aws:
 	install -Dm644 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/aws \
 		lib/tiny-cloud/cloud/aws/*
+	chmod 0755 "$(PREFIX)"/usr/lib/tiny-cloud/cloud/aws/autodetect
 
 azure:
 	install -Dm644 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/azure \
 		lib/tiny-cloud/cloud/azure/*
+	chmod 0755 "$(PREFIX)"/usr/lib/tiny-cloud/cloud/azure/autodetect
 
 gcp:
 	install -Dm644 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/gcp \
 		lib/tiny-cloud/cloud/gcp/*
+	chmod 0755 "$(PREFIX)"/usr/lib/tiny-cloud/cloud/gcp/autodetect
 
 hetzner:
 	install -Dm644 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/hetzner \
@@ -42,20 +45,18 @@ hetzner:
 
 incus:
 	install -Dm644 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/incus \
-		lib/tiny-cloud/cloud/incus/imds
-	install -Dm755 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/incus \
-		lib/tiny-cloud/cloud/incus/autodetect
+		lib/tiny-cloud/cloud/incus/*
+	chmod 0755 "$(PREFIX)"/usr/lib/tiny-cloud/cloud/incus/autodetect
 
 nocloud:
 	install -Dm644 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/nocloud \
-		lib/tiny-cloud/cloud/nocloud/init \
-		lib/tiny-cloud/cloud/nocloud/imds
-	install -Dm755 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/nocloud \
-		lib/tiny-cloud/cloud/nocloud/autodetect
+		lib/tiny-cloud/cloud/nocloud/*
+	chmod 0755 "$(PREFIX)"/usr/lib/tiny-cloud/cloud/nocloud/autodetect
 
 oci:
 	install -Dm644 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/oci \
 		lib/tiny-cloud/cloud/oci/*
+	chmod 0755 "$(PREFIX)"/usr/lib/tiny-cloud/cloud/oci/autodetect
 
 scaleway:
 	install -Dm644 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/scaleway \

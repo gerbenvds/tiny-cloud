@@ -23,11 +23,17 @@ init_tests \
 	set_ssh_keys \
 	userdata_type \
 	run_userdata \
-	autodetect_unknown \
+	autodetect_aws_cmdline \
+	autodetect_aws_nitro \
+	autodetect_aws_xen \
+	autodetect_azure \
+	autodetect_gcp \
 	autodetect_incus \
 	autodetect_nocloud_cmdline \
 	autodetect_nocloud_dmi \
-	autodetect_nocloud_volume
+	autodetect_nocloud_volume \
+	autodetect_oci \
+	autodetect_unknown
 
 PROVIDERS="aws azure gcp nocloud oci scaleway hetzner"
 
@@ -230,6 +236,54 @@ autodetect_unknown_body() {
 		sh -c ". \"$lib\"; echo \$CLOUD"
 }
 
+autodetect_aws_cmdline_body() {
+	mkdir -p proc
+	echo "quiet tinycloud=cloud=aws console=ttyS0" > proc/cmdline
+	atf_check \
+		-o match:"aws" \
+		sh -c ". \"$lib\"; echo \$CLOUD"
+}
+
+autodetect_aws_nitro_body() {
+	mkdir -p sys/class/dmi/id
+	cat > sys/class/dmi/id/modalias <<-EOT
+	dmi:bvnAmazonEC2:bvr1.0:bd10/16/2017:br1.0:svnAmazonEC2:pnm6g.metal:pvr1.0:rvnAmazonEC2:rnNotSpecified:rvrNotSpecified:cvnAmazonEC2:ct1:cvrNotSpecified:skuNotSpecified:
+	EOT
+	atf_check \
+		-o match:"aws" \
+		sh -c ". \"$lib\"; echo \$CLOUD"
+}
+
+autodetect_aws_xen_body() {
+	mkdir -p sys/class/dmi/id
+	cat > sys/class/dmi/id/modalias <<-EOT
+	dmi:bvnXen:bvr4.11.amazon:bd08/24/2006:svnXen:pnHVMdomU:pvr4.11.amazon:cvnXen:ct1:cvr
+	EOT
+	atf_check \
+		-o match:"aws" \
+		sh -c ". \"$lib\"; echo \$CLOUD"
+}
+
+autodetect_azure_body() {
+	mkdir -p sys/class/dmi/id
+	cat > sys/class/dmi/id/modalias <<-EOT
+	dmi:bvnMicrosoftCorporation:bvrHyper-VUEFIReleasev4.1:bd03/08/2024:br4.1:svnMicrosoftCorporation:pnVirtualMachine:pvrHyper-VUEFIReleasev4.1:rvnMicrosoftCorporation:rnVirtualMachine:rvrHyper-VUEFIReleasev4.1:cvnMicrosoftCorporation:ct3:cvrHyper-VUEFIReleasev4.1:skuNone:
+	EOT
+	atf_check \
+		-o match:"azure" \
+		sh -c ". \"$lib\"; echo \$CLOUD"
+}
+
+autodetect_gcp_body() {
+	mkdir -p sys/class/dmi/id
+	cat > sys/class/dmi/id/modalias <<-EOT
+	dmi:bvnGoogle:bvrGoogle:bd10/22/2024:br1.0:svnGoogle:pnGoogleComputeEngine:pvr:rvnKVM:rnGoogleComputeEngine:rvr:cvnGoogle:ct1:cvr:sku:
+	EOT
+	atf_check \
+		-o match:"gcp" \
+		sh -c ". \"$lib\"; echo \$CLOUD"
+}
+
 autodetect_incus_body() {
 	mkdir -p dev/incus
 	touch dev/incus/sock
@@ -266,5 +320,13 @@ autodetect_nocloud_volume_body() {
 
 	atf_check \
 		-o match:"nocloud" \
+		sh -c ". \"$lib\"; echo \$CLOUD"
+}
+
+autodetect_oci_body() {
+	mkdir -p sys/class/dmi/id
+	echo OracleCloud.com > sys/class/dmi/id/chassis_asset_tag
+	atf_check \
+		-o match:"oci" \
 		sh -c ". \"$lib\"; echo \$CLOUD"
 }

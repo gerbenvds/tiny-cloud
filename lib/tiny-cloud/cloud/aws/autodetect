@@ -1,0 +1,5 @@
+#!/bin/sh
+# vim:set filetype=sh:
+# shellcheck shell=sh
+
+grep -qi amazon "$ROOT"/sys/class/dmi/id/modalias 2>/dev/null && echo "10 aws"

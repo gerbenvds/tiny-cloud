@@ -1,10 +1,7 @@
 #!/bin/sh
-
-# Tiny Cloud - Autodetect
 # vim:set filetype=sh:
 # shellcheck shell=sh
 
-# kernel cmdline & DMI product serial are checked in common
 findfs LABEL=cidata >/dev/null 2>&1 \
 	|| findfs LABEL=CIDATA >/dev/null 2>&1 \
 	&& echo "10 nocloud"
