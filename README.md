@@ -25,6 +25,7 @@ Tiny Cloud is also used for Alpine Linux's experimental "auto-install" feature.
 
 The following actions will occur ***only once***, during the initial boot of an
 instance:
+* detect which cloud provider is present _(unless explicitly specified)_
 * expand the root filesystem to use all available root device space
 * set up default network interfaces, if necessary
 * enable `sshd`, if necessary
@@ -50,7 +51,7 @@ As Tiny Cloud is meant to be tiny, it has few dependencies:
 * `openssh-server`
 * `partx`
 * `sfdisk`
-* [`yx`](https://gitlab.com/tomalok/yx) (for extracting data from YAML files)
+* [`yx`](https://gitlab.com/tomalok/yx) (for extracting data from YAML or JSON files)
 
 _Tiny Cloud has been developed specifically for use with the
 [Alpine Cloud Images](
@@ -67,10 +68,14 @@ Typically, Tiny Cloud is installed and configured when building a cloud image,
 and is available on Alpine Linux as the [`tiny-cloud`](
   https://pkgs.alpinelinux.org/packages?name=tiny-cloud*) APKs...
 ```
-apk add tiny-cloud-<cloud>
+apk add tiny-cloud
 ```
 This will install the necessary init scripts, libraries, etc. plus any missing
-dependencies for Tiny Cloud to support _`<cloud>`_.
+dependencies for Tiny Cloud.  To also explicitly configure Tiny Cloud to use a
+specific supported cloud, you can install...
+```
+apk add tiny-cloud-<cloud>
+```
 
 Alternately, you can download a release tarball, and use `make` to install it.
 
@@ -87,12 +92,17 @@ By default, Tiny Cloud expects configuration at `/etc/tiny-cloud.conf`,
 The stock [`lib/tiny-cloud/tiny-cloud.conf`](lib/tiny-cloud/tiny-cloud.conf)
 file contains details of all tuneable settings.
 
-_Because Tiny Cloud does not universally do auto-detection, you may need to set
-a configuration value for `CLOUD` indicating which cloud provider will be used.
-Current valid values are `aws`, `azure`, `gcp`, `hetzner`, `incus`, `nocloud`,
-`oci`, and `scaleway`.  A value of `auto` will attempt to auto-detect which
-cloud provider the instance is running on -- currently, only `incus` and
-`nocloud` support auto-detection._
+Tiny Cloud tries to autodetect (supported) clouds as of 3.1.0.  The default
+value for `CLOUD` is `auto`.
+
+However, if you want to explicitly set a cloud provider, you can do so in the
+conf file.  Current valid values are `aws`, `azure`, `gcp`, `hetzner`, `incus`,
+`nocloud`, `oci`, and `scaleway`.
+
+Alternatively, you can add `tinycloud=cloud=<cloud>` (preferred) or `ds=<cloud>`
+(cloud-init compatible) to the kernel `/proc/cmdline` (preferred) or
+`/sys/class/dmi/id/product_serial` (QEMU hack) is another way to explicitly
+choose a cloud provider.
 
 ## Operation
 
@@ -138,7 +148,8 @@ and `/var/log/user-data.exit`.
 
 Additional final phase actions may be taken if there is a User-Data handler
 defined for its content type, and those actions are associated with the final
-phase.
+phase.  For example, a _small subset_ of `#cloud-config` is supported, and
+`#alpine-config` extends that with a couple of Alpine-specific setups.
 
 The very last action to be taken is to mark the instance's bootstrap as
 "complete", so that future reboots do not re-boostrap the instance.
