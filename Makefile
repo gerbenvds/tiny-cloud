@@ -29,7 +29,7 @@ openrc:
 $(CLOUDS):
 	install -Dm644 -t "$(PREFIX)"/usr/lib/tiny-cloud/cloud/$@ \
 		lib/tiny-cloud/cloud/$@/*
-	[ -f "$(PREFIX)"/usr/lib/tiny-cloud/cloud/$@/autodetect ] &&
+	[ -f "$(PREFIX)"/usr/lib/tiny-cloud/cloud/$@/autodetect ] && \
 		chmod 0755 "$(PREFIX)"/usr/lib/tiny-cloud/cloud/$@/autodetect
 
 check: tests/Kyuafile Kyuafile
