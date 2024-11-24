@@ -28,11 +28,13 @@ init_tests \
 	autodetect_aws_xen \
 	autodetect_azure \
 	autodetect_gcp \
+	autodetect_hetzner \
 	autodetect_incus \
 	autodetect_nocloud_cmdline \
 	autodetect_nocloud_dmi \
 	autodetect_nocloud_volume \
 	autodetect_oci \
+	autodetect_scaleway \
 	autodetect_unknown
 
 PROVIDERS="aws azure gcp nocloud oci scaleway hetzner"
@@ -284,6 +286,16 @@ autodetect_gcp_body() {
 		sh -c ". \"$lib\"; echo \$CLOUD"
 }
 
+autodetect_hetzner_body() {
+	mkdir -p sys/class/dmi/id
+	cat > sys/class/dmi/id/modalias <<-EOT
+	dmi:bvnHetzner:bvrHetzner:bd10/22/2024:br1.0:svnHetzner:pnHetzner:pvr:rvnKVM:rnHetzner:rvr:cvnHetzner:ct1:cvr:sku:
+	EOT
+	atf_check \
+		-o match:"hetzner" \
+		sh -c ". \"$lib\"; echo \$CLOUD"
+}
+
 autodetect_incus_body() {
 	mkdir -p dev/incus
 	touch dev/incus/sock
@@ -328,5 +340,15 @@ autodetect_oci_body() {
 	echo OracleCloud.com > sys/class/dmi/id/chassis_asset_tag
 	atf_check \
 		-o match:"oci" \
+		sh -c ". \"$lib\"; echo \$CLOUD"
+}
+
+autodetect_scaleway_body() {
+	mkdir -p sys/class/dmi/id
+	cat > sys/class/dmi/id/modalias <<-EOT
+	dmi:bvnScaleway:bvrScaleway:bd10/22/2024:br1.0:svnScaleway:pnScaleway:pvr:rvnKVM:rnScaleway:rvr:cvnScaleway:ct1:cvr:sku:
+	EOT
+	atf_check \
+		-o match:"scaleway" \
 		sh -c ". \"$lib\"; echo \$CLOUD"
 }
