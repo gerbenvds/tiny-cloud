@@ -224,7 +224,7 @@ init__set_hostname() {
 
 	local host="${fqdn%%\.*}"
 	if [ -z "$host" ]; then
-		log -i -t "$phase" warn "$ACTION: invalid hostname '$fqdn'"
+		log -i -t "$phase" warning "$ACTION: invalid hostname '$fqdn'"
 		return 1
 	fi
 
@@ -268,7 +268,7 @@ init__set_ssh_keys() {
 ### load cloud-specific init functions / vars (potentially overriding)
 
 if [ "$CLOUD" = "alpine" ]; then
-	log -i -t "$phase" warn "CLOUD provider alpine is deprecated. Use nocloud"
+	log -i -t "$phase" warning "CLOUD provider alpine is deprecated. Use nocloud"
 	CLOUD="nocloud"
 fi
 

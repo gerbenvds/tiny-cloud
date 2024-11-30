@@ -4,7 +4,7 @@
 
 init__unknown_userdata() {
 	local type="$(userdata_type)"
-	log -i -t "$phase" warn "$ACTION: unable to process '$type' user-data"
+	log -i -t "$phase" warning "$ACTION: unable to process '$type' user-data"
 }
 
 INIT_ACTIONS_MAIN="unknown_userdata ${INIT_ACTIONS_MAIN}"

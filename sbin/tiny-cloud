@@ -41,7 +41,7 @@ while true; do
 					log -i notice 'bootstrap marked complete';;
 				incomplete)	# indicate bootstrap isn't done
 					bootstrap_incomplete
-					log -i warn 'bootstrap marked incomplete';;
+					log -i warning 'bootstrap marked incomplete';;
 				status) is_bootstrap_complete && echo 'complete' || echo 'incomplete' ;;
 				*) usage >&2; exit 1;;
 			esac

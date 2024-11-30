@@ -12,6 +12,30 @@
 mkdir -p "${TINY_CLOUD_LOGS:=$ROOT/var/log}"
 mkdir -p "${TINY_CLOUD_VAR:=$ROOT/var/lib/cloud}"
 
+log() {
+	local facility="local7"
+	local stderr init
+	local tag=$(basename "$0")
+	while [ "${1#-}" != "$1" ]; do
+		case "$1" in
+			-i) init=1 ;;
+			-f) facility="$2"; shift ;;
+			-s) stderr=-s ;;
+			-t) tag="$tag/$2"; shift ;;
+		esac
+		shift
+	done
+	local level="$1"
+	[ -z "$DEBUG" ] && [ "$level" = debug ] && return
+	shift
+
+	[ -n "$init" ] && echo "$@" >&2
+	logger $stderr -p "$facility.$level" -t "${tag}[$$]" -- "$@"
+	case "$level" in
+		crit|alert|emerg) exit 1 ;;
+	esac
+}
+
 lower() { tr 'A-Z' 'a-z'; }
 line_has_k() {
 	# <key> [<file>] - line(s) in stdin/<file> have <key> defined?
@@ -49,36 +73,14 @@ if [ "$CLOUD" = "auto" ]; then
 			)
 		fi
 		if [ -z "$CLOUD" ] || [ ! -d "$LIBDIR/tiny-cloud/cloud/$CLOUD" ]; then
+			log -s -t autodetect err "unable to determine cloud"
 			CLOUD=unknown
 		else
+			log -s -t autodetect notice "choosing '$CLOUD' cloud"
 			printf "%s\n" "$CLOUD" > "$TINY_CLOUD_VAR"/.autodetect
 		fi
 	}
 fi
-
-log() {
-	local facility="local7"
-	local stderr init
-	local tag=$(basename "$0")
-	while [ "${1#-}" != "$1" ]; do
-		case "$1" in
-			-i) init=1 ;;
-			-f) facility="$2"; shift ;;
-			-s) stderr=-s ;;
-			-t) tag="$tag/$2"; shift ;;
-		esac
-		shift
-	done
-	local level="$1"
-	[ -z "$DEBUG" ] && [ "$level" = debug ] && return
-	shift
-
-	[ -n "$init" ] && echo "$@" >&2
-	logger $stderr -p "$facility.$level" -t "${tag}[$$]" -- "$@"
-	case "$level" in
-		crit|alert|emerg) exit 1 ;;
-	esac
-}
 
 # usage: replace_word <search> <replace> <list>...
 replace_word() {
