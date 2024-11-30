@@ -73,10 +73,10 @@ if [ "$CLOUD" = "auto" ]; then
 			)
 		fi
 		if [ -z "$CLOUD" ] || [ ! -d "$LIBDIR/tiny-cloud/cloud/$CLOUD" ]; then
-			log -s -t autodetect err "unable to determine cloud"
+			log -t autodetect err "unable to determine cloud"
 			CLOUD=unknown
 		else
-			log -s -t autodetect notice "choosing '$CLOUD' cloud"
+			log -t autodetect notice "choosing '$CLOUD' cloud"
 			printf "%s\n" "$CLOUD" > "$TINY_CLOUD_VAR"/.autodetect
 		fi
 	}
