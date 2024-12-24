@@ -14,7 +14,7 @@ if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
 		Usage: imds [-h] { -e | +e | +n | +s | +t | @<alias> | <imds-path> } ...
 		  -h           : help
 		  -e / +e      : ignore / catch errors
-		  -E / +E      : hide / slow STDERR
+		  -E / +E      : hide / show STDERR
 		  +n / +s / +t : insert newline / space / tab
 		  <alias> :-
 		    hostname       : instance hostname
