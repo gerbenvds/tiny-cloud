@@ -30,10 +30,24 @@ init__userdata_user() {
 		local default_user="$(get_userdata users/1)"
 		if [ "$default_user" != "default" ]; then
 			CLOUD_USER="$(get_userdata users/1/name)"
+			CLOUD_USER_HOMEDIR="$(get_userdata users/1/homedir)"
+			CLOUD_USER_SHELL="$(get_userdata users/1/shell)"
+			CLOUD_USER_PRIMARY_GROUP="$(get_userdata users/1/primary_group)"
+			CLOUD_USER_GECOS="$(get_userdata users/1/gecos)"
 			return 0
 		fi
 	fi
+
+	local homedir="$(get_userdata user/homedir)"
+	local shell="$(get_userdata user/shell)"
+	local primary_group="$(get_userdata user/primary_group)"
+	local gecos="$(get_userdata user/gecos)"
+
 	CLOUD_USER="${name:-$CLOUD_USER}"
+	CLOUD_USER_HOMEDIR="${homedir:-$CLOUD_USER_HOMEDIR}"
+	CLOUD_USER_SHELL="${shell:-$CLOUD_USER_SHELL}"
+	CLOUD_USER_PRIMARY_GROUP="${primary_group:-$CLOUD_USER_PRIMARY_GROUP}"
+	CLOUD_USER_GECOS="${gecos:-$CLOUD_USER_GECOS}"
 }
 
 set_ssh_authorized_keys_for() {

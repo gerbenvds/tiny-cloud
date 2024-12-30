@@ -164,7 +164,12 @@ init__create_default_user() {
 	fi
 
 	$MOCK addgroup "$user"
-	$MOCK adduser -h "/home/$user" -s /bin/sh -G "$user" -D "$user"
+	$MOCK adduser -D \
+		-h "${CLOUD_USER_HOMEDIR:-/home/$user}" \
+		-s "${CLOUD_USER_SHELL:-/bin/sh}" \
+		-G "${CLOUD_USER_PRIMARY_GROUP:-$user}" \
+		${CLOUD_USER_GECOS:+-g "$CLOUD_USER_GECOS"} \
+		"$user"
 	$MOCK addgroup "$user" wheel
 	echo "$user:*" | $MOCK chpasswd -e
 

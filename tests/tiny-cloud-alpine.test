@@ -13,6 +13,10 @@ init_tests \
 	set_network_config_network_interfaces \
 	set_network_config_auto \
 	userdata_user_name \
+	userdata_user_homedir \
+	userdata_user_gecos \
+	userdata_user_shell \
+	userdata_user_primary_group \
 	userdata_user_missing_name \
 	userdata_create_default_user \
 	userdata_no_default_user \
@@ -123,6 +127,62 @@ userdata_user_name_body() {
 	atf_check \
 		-e match:"create_default_user: done" \
 		-o match:"adduser.*joeuser" \
+		tiny-cloud main
+}
+
+userdata_user_homedir_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		user:
+		  name: joeuser
+		  homedir: /var/lib/joe
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"create_default_user: done" \
+		-o match:"adduser.*-h /var/lib/joe" \
+		tiny-cloud main
+}
+
+userdata_user_gecos_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		user:
+		  name: joeuser
+		  gecos: Joe User
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"create_default_user: done" \
+		-o match:"adduser.*-g Joe User" \
+		tiny-cloud main
+}
+
+userdata_user_shell_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		user:
+		  name: joeuser
+		  shell: /bin/bash
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"create_default_user: done" \
+		-o match:"adduser.*-s /bin/bash" \
+		tiny-cloud main
+}
+
+userdata_user_primary_group_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		user:
+		  name: joeuser
+		  primary_group: baz
+	EOF
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"create_default_user: done" \
+		-o match:"adduser.*-G baz" \
 		tiny-cloud main
 }
 
