@@ -49,7 +49,14 @@ init_tests \
 	userdata_package_upgrade \
 	userdata_packages \
 	userdata_runcmd \
-	userdata_autoinstall
+	userdata_autoinstall \
+	userdata_no_autoinstall \
+	userdata_autoinstall_no_reboot \
+	userdata_autoinstall_select_disk \
+	userdata_autoinstall_disable_swap \
+	userdata_autoinstall_swapsize \
+	userdata_autoinstall_swapsize_invalid \
+	userdata_autoinstall_lvm
 
 set_ephemeral_network_cmdline_body() {
 	fake_interfaces eth0 eth1 eth2
@@ -760,6 +767,160 @@ userdata_autoinstall_body() {
 	atf_check \
 		-e match:"userdata_autoinstall: done" \
 		-o match:"setup-disk" \
+		-o match:"reboot" \
+		tiny-cloud final
+}
+
+userdata_no_autoinstall_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+	EOF
+	fake_bin blkid <<-EOF
+		#!/bin/sh
+		true
+	EOF
+	fake_disk nvme0n8 10000
+	fake_disk vda 20000
+
+	# run net phase to extract the user data
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_autoinstall: done" \
+		-o not-match:"setup-disk" \
+		-o not-match:"reboot" \
+		tiny-cloud final
+}
+
+userdata_autoinstall_no_reboot_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		autoinstall:
+		  disk: auto
+		  reboot: false
+	EOF
+	fake_bin blkid <<-EOF
+		#!/bin/sh
+		true
+	EOF
+	fake_disk nvme0n8 10000
+	fake_disk vda 20000
+
+	# run net phase to extract the user data
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_autoinstall: done" \
+		-o match:"setup-disk.*vda" \
+		-o not-match:"reboot" \
+		tiny-cloud final
+}
+
+userdata_autoinstall_select_disk_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		autoinstall:
+		  disk: /dev/nvme0n8
+	EOF
+	fake_bin blkid <<-EOF
+		#!/bin/sh
+		true
+	EOF
+	fake_disk nvme0n8 10000
+	fake_disk vda 20000
+
+	# run net phase to extract the user data
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_autoinstall: done" \
+		-o match:"setup-disk.*nvme0n8" \
+		-o match:"reboot" \
+		tiny-cloud final
+}
+
+userdata_autoinstall_disable_swap_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		autoinstall:
+		  disk: auto
+		  swapsize: 0
+	EOF
+	fake_bin blkid <<-EOF
+		#!/bin/sh
+		true
+	EOF
+	fake_disk vda 20000
+
+	# run net phase to extract the user data
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_autoinstall: done" \
+		-o match:"setup-disk.*-s 0.*vda" \
+		-o match:"reboot" \
+		tiny-cloud final
+}
+
+userdata_autoinstall_swapsize_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		autoinstall:
+		  disk: auto
+		  swapsize: 4G
+	EOF
+	fake_bin blkid <<-EOF
+		#!/bin/sh
+		true
+	EOF
+	fake_disk vda 20000
+
+	# run net phase to extract the user data
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_autoinstall: done" \
+		-o match:"setup-disk.*-s 4000 .*vda" \
+		-o match:"reboot" \
+		tiny-cloud final
+}
+
+userdata_autoinstall_swapsize_invalid_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		autoinstall:
+		  disk: auto
+		  swapsize: invalidG
+	EOF
+	fake_bin blkid <<-EOF
+		#!/bin/sh
+		true
+	EOF
+	fake_disk vda 20000
+
+	# run net phase to extract the user data
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_autoinstall: done" \
+		-o not-match:"setup-disk.*-s 4000 .*vda" \
+		-o not-match:"reboot" \
+		tiny-cloud final
+}
+
+userdata_autoinstall_lvm_body() {
+	fake_userdata_nocloud <<-EOF
+		#alpine-config
+		autoinstall:
+		  disk: auto
+		  lvm: true
+	EOF
+	fake_bin blkid <<-EOF
+		#!/bin/sh
+		true
+	EOF
+	fake_disk vda 20000
+
+	# run net phase to extract the user data
+	atf_check -e ignore -o ignore tiny-cloud early
+	atf_check \
+		-e match:"userdata_autoinstall: done" \
+		-o match:"setup-disk.*-L.*vda" \
+		-o match:"reboot" \
 		tiny-cloud final
 }
 

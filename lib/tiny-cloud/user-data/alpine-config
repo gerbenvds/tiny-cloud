@@ -64,18 +64,64 @@ find_biggest_empty_disk() {
 	done | sort -n | tail -n 1 | cut -d' ' -f2
 }
 
+is_number() {
+	case "$1" in
+	    ''|*[!0-9]*) return 1 ;;
+	esac
+	return 0
+}
+
 init__userdata_autoinstall() {
 	local autoinstall="$(get_userdata autoinstall)"
+	local disk reboot swapsize uselvm
 	if [ "$autoinstall" = "true" ]; then
-		local disk="$(find_biggest_empty_disk)"
-		if [ -n "$disk" ]; then
-			rm -f "$ETC"/runlevels/*/tiny-cloud*
-			$MOCK lbu include /root/.ssh /home
-			ERASE_DISKS=/dev/$disk $MOCK setup-disk -m sys /dev/$disk
-			# TODO: make reboot configurable
-			$MOCK reboot
-		else
-			log err "no empty disk found"
+		disk=auto
+		reboot=true
+	else
+		disk="$(get_userdata autoinstall/disk)"
+		if [ -z "$disk" ]; then
+			log err "no disk specified"
+			return
 		fi
+		reboot="$(get_userdata autoinstall/reboot)"
+		: ${reboot:=true}
+
+		swapsize="$(get_userdata autoinstall/swapsize)"
+		uselvm="$(get_userdata autoinstall/lvm)"
+		if [ "$uselvm" != "true" ]; then
+			unset uselvm
+		fi
+	fi
+
+	if [ "$disk" = "auto" ]; then
+		disk="$(find_biggest_empty_disk)"
+		if [ -z "$disk" ]; then
+			log err "no empty disk found"
+			return
+		fi
+		disk="/dev/$disk"
+	fi
+
+	if ! [ -b "$disk" ] && [ -z "$MOCK" ]; then
+		log err "$disk is not a block device"
+		return
+	fi
+
+	if [ -n "$swapsize" ] && ! is_number ${swapsize%[MG]}; then
+		log err "swapsize is not valid: $swapsize"
+		return
+	fi
+
+	case "$swapsize" in
+		*M) swapsize=${swapsize%M};;
+		*G) swapsize=$(( ${swapsize%G} * 1000));;
+	esac
+
+	rm -f "$ETC"/runlevels/*/tiny-cloud*
+	$MOCK lbu include /root/.ssh /home
+	ERASE_DISKS=/dev/$disk $MOCK setup-disk -m sys ${uselvm+-L} ${swapsize+-s ${swapsize}} $disk
+
+	if [ "$reboot" = "true" ]; then
+		$MOCK reboot
 	fi
 }
