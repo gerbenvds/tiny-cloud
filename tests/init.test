@@ -27,6 +27,7 @@ init_tests \
 	autodetect_aws_nitro \
 	autodetect_aws_xen \
 	autodetect_azure \
+	autodetect_digitalocean \
 	autodetect_gcp \
 	autodetect_hetzner \
 	autodetect_incus \
@@ -37,7 +38,7 @@ init_tests \
 	autodetect_scaleway \
 	autodetect_unknown
 
-PROVIDERS="aws azure gcp nocloud oci scaleway hetzner"
+PROVIDERS="aws azure digitalocean gcp hetzner nocloud oci scaleway"
 
 expand_root_body() {
 	mkdir proc
@@ -273,6 +274,16 @@ autodetect_azure_body() {
 	EOT
 	atf_check \
 		-o match:"azure" \
+		sh -c ". \"$lib\"; echo \$CLOUD"
+}
+
+autodetect_digitalocean_body() {
+	mkdir -p sys/class/dmi/id
+	cat > sys/class/dmi/id/modalias <<-EOT
+	dmi:bvnDigitalOcean:bvrReleasev4.1:bd03/08/2024:br4.1:svn:pnVirtualMachine:pvrReleasev4.1:rvn:rnVirtualMachine:rvrReleasev4.1:cvn:ct3:cvrReleasev4.1:skuNone:
+	EOT
+	atf_check \
+		-o match:"digitalocean" \
 		sh -c ". \"$lib\"; echo \$CLOUD"
 }
 

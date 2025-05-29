@@ -10,6 +10,7 @@ https://gitlab.alpinelinux.org/alpine/cloud/tiny-ec2-bootstrap), Tiny Cloud
 works with multiple cloud providers.  Currently, the following are supported:
 * [AWS](https://aws.amazon.com) - Amazon Web Services
 * [Azure](https://azure.microsoft.com) - Microsoft Azure
+* [DigitalOcean](https://digitalocean.com) - DigitalOcean
 * [GCP](https://cloud.google.com) - Google Cloud Platform
 * [Hetzner](https://www.hetzner.com) - Hetzner Cloud
 * [Incus](https://linuxcontainers.org/incus) - Incus Containers and Virtual Machines
@@ -96,8 +97,8 @@ Tiny Cloud tries to autodetect (supported) clouds as of 3.1.0.  The default
 value for `CLOUD` is `auto`.
 
 However, if you want to explicitly set a cloud provider, you can do so in the
-conf file.  Current valid values are `aws`, `azure`, `gcp`, `hetzner`, `incus`,
-`nocloud`, `oci`, and `scaleway`.
+conf file.  Current valid values are `aws`, `azure`, `digitalocean`, `gcp`,
+`hetzner`, `incus`, `nocloud`, `oci`, and `scaleway`.
 
 Alternatively, you can add `tinycloud=cloud=<cloud>` (preferred) or `ds=<cloud>`
 (cloud-init compatible) to the kernel `/proc/cmdline` (preferred) or

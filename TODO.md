@@ -13,7 +13,7 @@
 
 ## FUTURE
 
-* Support `vendor-data`?  In theory this is a baseline, and and `user-data`
+* Support `vendor-data`?  In theory this is a baseline, and `user-data`
   is layered on top of that.
 
 * Support additional features of `#cloud-config` as needed
@@ -21,7 +21,6 @@
 * Support LVM partitioning and non-`ext[234]` filesystems?
 
 * Support other cloud providers...
-  * Digital Ocean
   * IBM
   * Openstack
   * ???

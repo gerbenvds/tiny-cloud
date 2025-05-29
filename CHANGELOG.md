@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2025-XX-XX - Tiny Cloud v3.2.0
+
+* Initial support for `digitalocean` cloud provider
+
+* Alpine autoinstall - allow override disk and reboot and set swap (@ncopa)
+
+
 ## 2024-12-03 - Tiny Cloud v3.1.0
 
 * Default to "/usr merge" friendly installation locations

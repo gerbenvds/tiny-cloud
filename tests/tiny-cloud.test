@@ -6,7 +6,7 @@
 
 export PREFIX="$srcdir"
 export MOCK=echo
-PROVIDERS="alpine aws azure gcp incus hetzner nocloud oci scaleway"
+PROVIDERS="alpine aws azure digitalocean gcp incus hetzner nocloud oci scaleway"
 
 init_tests \
 	tiny_cloud_help \

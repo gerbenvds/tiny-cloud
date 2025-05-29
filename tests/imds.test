@@ -5,7 +5,7 @@
 . $(atf_get_srcdir)/test_env.sh
 
 export PREFIX="$srcdir"
-PROVIDERS="aws azure gcp hetzner incus oci nocloud scaleway"
+PROVIDERS="aws azure digitalocean gcp hetzner incus oci nocloud scaleway"
 
 init_tests \
 	imds_help \
@@ -13,6 +13,7 @@ init_tests \
 	\
 	imds_hostname_aws \
 	imds_hostname_azure \
+	imds_hostname_digitalocean \
 	imds_hostname_gcp \
 	imds_hostname_hetzner \
 	imds_hostname_incus \
@@ -22,6 +23,7 @@ init_tests \
 	\
 	imds_local_hostname_aws \
 	imds_local_hostname_azure \
+	imds_local_hostname_digitalocean \
 	imds_local_hostname_gcp \
 	imds_local_hostname_hetzner \
 	imds_local_hostname_incus \
@@ -31,6 +33,7 @@ init_tests \
 	\
 	imds_ssh_keys_aws \
 	imds_ssh_keys_azure \
+	imds_ssh_keys_digitalocean \
 	imds_ssh_keys_gcp \
 	imds_ssh_keys_hetzner \
 	imds_ssh_keys_incus \
@@ -58,7 +61,7 @@ imds_space_body() {
 
 check_hostname() {
 	fake_metadata "$1" <<-EOF
-		# nocloud, alpine, aws, hetzner
+		# aws, digitalocean, hetzner, nocloud
 		hostname: myhostname
 		# azure
 		compute:
@@ -71,6 +74,7 @@ check_hostname() {
 }
 imds_hostname_aws_body()	{ check_hostname aws; }
 imds_hostname_azure_body()	{ check_hostname azure; }
+imds_hostname_digitalocean_body()	{ check_hostname digitalocean; }
 imds_hostname_gcp_body()	{ check_hostname gcp; }
 imds_hostname_hetzner_body()	{ check_hostname hetzner; }
 imds_hostname_incus_body()	{
@@ -91,9 +95,9 @@ EOF
 
 check_local_hostname() {
 	fake_metadata "$1" <<-EOF
-		# nocloud, alpine, aws, incus
+		# nocloud, aws, incus
 		local-hostname: myhostname
-		# hetzner
+		# digitalocean, hetzner
 		hostname: myhostname
 		# azure
 		compute:
@@ -106,6 +110,7 @@ check_local_hostname() {
 }
 imds_local_hostname_aws_body()		{ check_local_hostname aws; }
 imds_local_hostname_azure_body()	{ check_local_hostname azure; }
+imds_local_hostname_digitalocean_body()	{ check_local_hostname digitalocean; }
 imds_local_hostname_gcp_body()		{ check_local_hostname gcp; }
 imds_local_hostname_hetzner_body()	{ check_local_hostname hetzner; }
 imds_local_hostname_incus_body()	{ check_local_hostname incus; }
@@ -144,6 +149,14 @@ check_ssh_keys() {
 }
 imds_ssh_keys_aws_body()	{ check_ssh_keys aws; }
 imds_ssh_keys_azure_body()	{ check_ssh_keys azure; }
+imds_ssh_keys_digitalocean_body() {
+	local key="ssh-ed25519 keydata"
+	fake_metadata "digitalocean" <<-EOF
+		# digitalocean
+		public-keys: $key
+	EOF
+	CLOUD="digitalocean" atf_check -o match:"$key" imds @ssh-keys
+}
 imds_ssh_keys_gcp_body()	{ check_ssh_keys gcp; }
 imds_ssh_keys_hetzner_body()	{
 	local key="ssh-ed25519 keydata"

@@ -74,6 +74,11 @@ fake_metadata_azure() {
 	export WGET_STRIP_PREFIX="/metadata/instance"
 }
 
+fake_metadata_digitalocean() {
+	cat > "169.254.169.254.yaml"
+	export WGET_STRIP_PREFIX="/metadata/v1"
+}
+
 fake_metadata_gcp() {
 	cat > "169.254.169.254.yaml"
 	export WGET_STRIP_PREFIX="/computeMetadata/v1"
@@ -111,6 +116,7 @@ fake_metadata() {
 		alpine|nocloud) fake_metadata_nocloud;;
 		aws) fake_metadata_aws;;
 		azure) fake_metadata_azure;;
+		digitalocean) fake_metadata_digitalocean;;
 		gcp) fake_metadata_gcp;;
 		hetzner) fake_metadata_hetzner;;
 		incus) fake_metadata_incus;;
