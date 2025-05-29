@@ -295,7 +295,7 @@ init__userdata_users() {
 			lock_passwd="$(get_userdata users/$i/lock_passwd)"
 		fi
 
-		if [ "$lock_passwd" != "false" ]; then
+		if [ "$lock_passwd" != "false" ] && [ -z "$hashed_passwd" ]; then
 			echo "${name}:*" | $MOCK chpasswd -e
 		fi
 
@@ -319,7 +319,7 @@ init__userdata_users() {
 			for j in $(get_userdata users/$i/doas); do
 				local line="$(get_userdata users/$i/doas/$j)"
 				if [ -d "$ETC/doas.d" ]; then
-					echo "$line" >>"$ETC/doas.d/$name.conf"
+					echo "$line" >> "$ETC/doas.d/$name.conf"
 				elif [ -f "$ETC/doas.conf" ]; then
 					add_once "$ETC/doas.conf" "$line"
 				fi
