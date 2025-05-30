@@ -280,7 +280,7 @@ autodetect_azure_body() {
 autodetect_digitalocean_body() {
 	mkdir -p sys/class/dmi/id
 	cat > sys/class/dmi/id/modalias <<-EOT
-	dmi:bvnDigitalOcean:bvrReleasev4.1:bd03/08/2024:br4.1:svn:pnVirtualMachine:pvrReleasev4.1:rvn:rnVirtualMachine:rvrReleasev4.1:cvn:ct3:cvrReleasev4.1:skuNone:
+	dmi:bvnDigitalOcean:bvr20171212:bd12/12/2017:br0.0:svnDigitalOcean:pnDroplet:pvr20171212:rvnDigitalOcean:rnDroplet:rvr20171212:cvnQEMU:ct1:cvrpc-i440fx-6.1:sku:
 	EOT
 	atf_check \
 		-o match:"digitalocean" \
