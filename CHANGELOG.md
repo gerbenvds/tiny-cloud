@@ -6,6 +6,9 @@
 
 * Alpine autoinstall - allow override disk and reboot and set swap (@ncopa)
 
+* Warn when hostname is too long (per RFC-1035) instead of setting invalid
+  value.
+
 
 ## 2024-12-03 - Tiny Cloud v3.1.0
 

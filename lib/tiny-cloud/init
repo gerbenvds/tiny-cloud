@@ -226,13 +226,19 @@ init__set_hostname() {
 		log -i -t "$phase" info "$ACTION: no hostname set"
 		return
 	fi
-
-	local host="${fqdn%%\.*}"
-	if [ -z "$host" ]; then
-		log -i -t "$phase" warning "$ACTION: invalid hostname '$fqdn'"
+	if [ ${#fqdn} -gt 255 ]; then
+		log -i -t "$phase" warning "$ACTION: hostname exceeds 255 chars '$fqdn'"
 		return 1
 	fi
-
+	local host="${fqdn%%\.*}"
+	if [ -z "$host" ]; then
+		log -i -t "$phase" warning "$ACTION: unable to extract short hostname from '$fqdn'"
+		return 1
+	fi
+	if [ ${#host} -gt 63 ]; then
+		log -i -t "$phase" warning "$ACTION: short hostname exceeds 63 chars '$host'"
+		return 1
+	fi
 	mkdir -p "$ETC"
 	echo "$host" > "$ETC"/hostname
 	$MOCK hostname -F "$ETC"/hostname
