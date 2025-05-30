@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 2025-XX-XX - Tiny Cloud v3.2.0
+## 2025-06-30 - Tiny Cloud v3.2.0
 
 * Initial support for `digitalocean` cloud provider
 
