@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 2025-XX-XX - Tiny Cloud v3.2.1
+## 2025-06-31 - Tiny Cloud v3.2.1
 
 * Fix cloud-config user creation -- `users` would reuse values from previous
   user if unset.
