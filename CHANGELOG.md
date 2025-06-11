@@ -1,11 +1,17 @@
 # CHANGELOG
 
-## 2025-06-31 - Tiny Cloud v3.2.1
+## 2025-06-11 - Tiny Cloud v3.2.2
+
+* Fix `Makefile` to dynamically generate the list of clouds, allowing the new
+  code for DigitalOcean (and future additional clouds) to also be installed.
+* Fix testing with `oksh`.
+
+## 2025-05-31 - Tiny Cloud v3.2.1
 
 * Fix cloud-config user creation -- `users` would reuse values from previous
   user if unset.
 
-## 2025-06-30 - Tiny Cloud v3.2.0
+## 2025-05-30 - Tiny Cloud v3.2.0
 
 * Initial support for `digitalocean` cloud provider
 

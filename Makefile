@@ -1,6 +1,6 @@
 PREFIX ?= /
 
-CLOUDS = aws azure gcp hetzner incus nocloud oci scaleway
+CLOUDS = $(sort $(notdir $(patsubst %/,%,$(wildcard lib/tiny-cloud/cloud/*/))))
 
 SUBPACKAGES = core openrc $(CLOUDS)
 
