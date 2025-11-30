@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## YYYY-MM-DD - Tiny Cloud vX.Y.Z
+
+* Correctly identify empty `user-data` content instead of flagging it as "unknown".
+
 ## 2025-06-11 - Tiny Cloud v3.2.2
 
 * Fix `Makefile` to dynamically generate the list of clouds, allowing the new
