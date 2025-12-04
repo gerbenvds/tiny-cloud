@@ -8,11 +8,12 @@ test-default:
     - docker-alpine
     - x86_64
 
-test-dash:
-  extends: test-default
-  before_script:
-    - apk add dash
-    - ln -sf /usr/bin/dash /bin/sh
+# disabled - 0.13.1 has globbing bug
+#test-dash:
+#  extends: test-default
+#  before_script:
+#    - apk add dash
+#    - ln -sf /usr/bin/dash /bin/sh
 
 test-oksh:
   extends: test-default
