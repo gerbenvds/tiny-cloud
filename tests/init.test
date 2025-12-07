@@ -194,7 +194,6 @@ set_ssh_keys_gcp_body() {
 	fake_bin getent <<-EOF
 		#!/bin/sh
 		echo "alpine:x:1000:1000:Linux User,,,:/home/alpine:/bin/sh"
-		echo "foo:x:1001:1001:Other Linux User,,,:/home/foo:/bin/sh"
 	EOF
 	fake_metadata_gcp <<-EOF
 		project:
@@ -211,7 +210,7 @@ set_ssh_keys_gcp_body() {
 	EOF
 	# TODO: need to figure out what to check
 	CLOUD="gcp" atf_check \
-		-o match:"chown.*/\.ssh" \
+		-o match:"installed ssh" \
 		sh -c "set -x; . \"$lib\"; init__set_ssh_keys"
 	atf_check  -o match:"^ssh-ed25519 keydata" \
 		-o match:"^ssh-rsa foobar" \
