@@ -46,7 +46,7 @@ init__set_ssh_keys() {
 	rm -rf "$tmp_dir"
 	if [ -z "$found" ]; then
 		log -i -t "$phase" warning "$ACTION: no SSH keys installed"
-	elif [ "$found" != 2]; then
+	elif [ "$found" != 2 ]; then
 		log -i -t "$phase" warning "$ACTION: no SSH keys found for $CLOUD_USER"
 	fi
 }
