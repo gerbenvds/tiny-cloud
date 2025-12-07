@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## YYYY-MM-DD - Tiny Cloud vX.Y.Z
+## 2025:12-07 - Tiny Cloud v3.2.3
 
 * Correctly identify empty `user-data` content instead of flagging it as "unknown".
 
