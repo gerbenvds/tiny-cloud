@@ -199,14 +199,15 @@ set_ssh_keys_gcp_body() {
 	fake_metadata_gcp <<-EOF
 		project:
 		  attributes:
-		    ssh-keys:
-		     - alpine:ssh-ed25519 keydata1
-		     - bar:ssh-rsa barfoo
+		    ssh-keys: |-
+		      alpine:ssh-ed25519 foobar1 alpine
+		      foo:ssh-rsa foobar2 jake
 		instance:
 		  attributes:
-		    ssh-keys:
-		      - alpine:ssh-ed25519 keydata2
-		      - foo:ssh-rsa foobar
+		    ssh-keys: |-
+		      bar:ecdsa-sha2-nistp521 foobar3 bar@omfg.local
+		      :ssh-rsa foobar4
+		      alpine:ssh-rsa foobar5 google-ssh {"userName":"alpine","expireOn":"2061-12-04T20:12:00+0000"}
 	EOF
 	# TODO: need to figure out what to check
 	CLOUD="gcp" atf_check \
