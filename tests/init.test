@@ -21,6 +21,7 @@ init_tests \
 	save_userdata_compressed \
 	set_hostname \
 	set_ssh_keys \
+	set_ssh_keys_gcp \
 	userdata_type \
 	run_userdata \
 	autodetect_aws_cmdline \
@@ -184,6 +185,33 @@ set_ssh_keys_body() {
 	CLOUD="nocloud" atf_check \
 		-o match:"chown.*/\.ssh" \
 		sh -c ". \"$lib\"; init__set_ssh_keys"
+	atf_check  -o match:"^ssh-ed25519 keydata" \
+		-o match:"^ssh-rsa foobar" \
+		cat home/alpine/.ssh/authorized_keys
+}
+
+set_ssh_keys_gcp_body() {
+	fake_bin getent <<-EOF
+		#!/bin/sh
+		echo "alpine:x:1000:1000:Linux User,,,:/home/alpine:/bin/sh"
+	EOF
+	fake_metadata_gcp <<-EOF
+		project:
+		  attributes:
+		    ssh-keys: |-
+		      alpine:ssh-ed25519 foobar1 alpine
+		      foo:ssh-rsa foobar2 jake
+		instance:
+		  attributes:
+		    ssh-keys: |-
+		      bar:ecdsa-sha2-nistp521 foobar3 bar@omfg.local
+		      :ssh-rsa foobar4
+		      alpine:ssh-rsa foobar5 google-ssh {"userName":"alpine","expireOn":"2061-12-04T20:12:00+0000"}
+	EOF
+	# TODO: need to figure out what to check
+	CLOUD="gcp" atf_check \
+		-o match:"installed ssh" \
+		sh -c "set -x; . \"$lib\"; init__set_ssh_keys"
 	atf_check  -o match:"^ssh-ed25519 keydata" \
 		-o match:"^ssh-rsa foobar" \
 		cat home/alpine/.ssh/authorized_keys

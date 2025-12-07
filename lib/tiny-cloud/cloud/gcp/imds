@@ -21,8 +21,8 @@ _imds_header() {
 _imds_ssh_keys() {
 	local ssh_keys
 
+	# NOTE:keys are prefixed with "<login>:"
 	for ssh_keys in $IMDS_SSH_KEYS; do
-		# ignore errors and strip leading '<login>:'
 		imds -e "$ssh_keys" | cut -d: -f2-
 	done | sort -u
 }
