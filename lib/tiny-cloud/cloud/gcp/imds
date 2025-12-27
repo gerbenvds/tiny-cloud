@@ -23,6 +23,6 @@ _imds_ssh_keys() {
 
 	# NOTE:keys are prefixed with "<login>:"
 	for ssh_keys in $IMDS_SSH_KEYS; do
-		imds -e "$ssh_keys" | cut -d: -f2-
+		imds -e "$ssh_keys"
 	done | sort -u
 }
