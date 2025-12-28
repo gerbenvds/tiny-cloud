@@ -18,6 +18,10 @@ init__set_ssh_keys() {
 	imds @ssh-keys | while IFS= read -r userkey; do
 		user=$(echo "$userkey" | cut -d: -f1)
 		key=$(echo "$userkey" | cut -d: -f2-)
+		if [ -z "$user" ]; then
+			log -i -t "$phase" warning "$ACTION: skipping login-less SSH key"
+			continue
+		fi
 		if ! pwent="$(getent passwd "$user")"; then
 			log -i -t "$phase" warning "$ACTION: skipping SSH key for $user"
 			continue
