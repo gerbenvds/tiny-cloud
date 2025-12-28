@@ -14,6 +14,7 @@ init__set_ssh_keys() {
 	local pwent
 	local group
 	local tmp_file
+	imds @ssh-keys +n >&2
 	imds @ssh-keys | while IFS= read -r userkey; do
 		user=$(echo "$userkey" | cut -d: -f1)
 		key=$(echo "$userkey" | cut -d: -f2-)
