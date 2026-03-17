@@ -38,6 +38,7 @@ init__expand_root() {
 	local dev=$(awk '$2 == "/" {print $1}' "$PROC"/mounts 2>/dev/null)
 	local filesystem=$(awk '$2 == "/" {print $3}' "$PROC"/mounts 2>/dev/null)
 	local partition=$(cat "$SYS/class/block/${dev#/dev/}/partition" 2>/dev/null)
+	local is_lvm=0
 
 	# only support ext2/ext3/ext4 for now
 	case "$filesystem" in
@@ -45,14 +46,53 @@ init__expand_root() {
 		*) return;;
 	esac
 
-	if [ -n "$partition" ]; then
-		# it's a partition, resize it
-		local volume=$(readlink -f "$SYS/class/block/${dev#/dev/}/..")
-		volume="/dev/${volume##*/}"
-		echo ", +" | $MOCK sfdisk -q --no-reread -N "$partition" "$volume"
-		$MOCK partx -u "$volume"
+	# check if this is an LVM logical volume
+	if [ -L "$dev" ] && readlink -f "$dev" | grep -q "/dev/mapper/"; then
+		is_lvm=1
+	elif echo "$dev" | grep -q "^/dev/mapper/"; then
+		is_lvm=1
+	elif echo "$dev" | grep -q "^/dev/[^/]*/[^/]*"; then
+		# format like /dev/vg/lv
+		is_lvm=1
 	fi
-	# resize filesystem
+
+	if [ "$is_lvm" -eq 1 ]; then
+		# LVM volume detected
+		# find the physical volume backing this LV
+		local vg_name=$(lvs --noheadings -o vg_name "$dev" 2>/dev/null | tr -d ' ')
+		local pv_dev=$(pvs --noheadings -o pv_name -S "vg_name=$vg_name" 2>/dev/null | tr -d ' ' | head -n1)
+
+		if [ -n "$pv_dev" ]; then
+			# get the partition number if PV is on a partition
+			local pv_partition=$(cat "$SYS/class/block/${pv_dev#/dev/}/partition" 2>/dev/null)
+
+			if [ -n "$pv_partition" ]; then
+				# resize the partition containing the PV
+				local pv_volume=$(readlink -f "$SYS/class/block/${pv_dev#/dev/}/..")
+				pv_volume="/dev/${pv_volume##*/}"
+				echo ", +" | $MOCK sfdisk -q --no-reread -N "$pv_partition" "$pv_volume"
+				$MOCK partx -u "$pv_volume"
+			fi
+
+			# resize the physical volume
+			$MOCK pvresize "$pv_dev"
+
+			# extend the logical volume
+			# leave 15% for snapshots
+			$MOCK lvextend -l +85%VG "$dev"
+		fi
+	else
+		# standard partition handling (non-LVM)
+		if [ -n "$partition" ]; then
+			# it's a partition, resize it
+			local volume=$(readlink -f "$SYS/class/block/${dev#/dev/}/..")
+			volume="/dev/${volume##*/}"
+			echo ", +" | $MOCK sfdisk -q --no-reread -N "$partition" "$volume"
+			$MOCK partx -u "$volume"
+		fi
+	fi
+
+	# resize filesystem (common for both LVM and non-LVM)
 	if [ -e "$dev" ] || [ -n "$MOCK" ]; then
 		$MOCK resize2fs "$dev"
 	fi

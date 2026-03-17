@@ -22,7 +22,7 @@
 
 * Support for `#network-config`?
 
-* Support LVM partitioning and non-`ext[234]` filesystems?
+* Support non-`ext[234]` filesystems?
 
 * Support other cloud providers...
   * IBM

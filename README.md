@@ -49,6 +49,7 @@ IMDS data.
 As Tiny Cloud is meant to be tiny, it has few dependencies:
 * Busybox (`ash`, `wget`, etc.)
 * `e2fsprogs-extra` (for `resize2fs`)
+* `lvm2` (for resizing LVM volumes)
 * `openssh-server`
 * `partx`
 * `sfdisk`
