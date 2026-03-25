@@ -120,6 +120,21 @@ The default endpoint is `169.254.169.254` for most cloud providers. This
 setting allows you to specify a custom IP address and optional port for the
 metadata service.
 
+### AWS Metadata API Version
+
+For AWS-compatible metadata services that don't support IMDSv2 tokens (like
+Tinkerbell's Hegel), you can specify the API version in `/etc/tiny-cloud.conf`:
+
+```sh
+# Use IMDSv1 (2009-04-04) without tokens for Tinkerbell
+CLOUD=aws
+IMDS_ENDPOINT=192.0.2.1:50061
+IMDS_URI=2009-04-04
+```
+
+The default is `latest` which uses IMDSv2 with token authentication. Setting
+`IMDS_URI=2009-04-04` uses the older IMDSv1 API without tokens.
+
 ## Operation
 
 The first time an instance boots -- either freshly instantiated from an image,

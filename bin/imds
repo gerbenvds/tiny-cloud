@@ -41,7 +41,6 @@ fi
 
 unset \
 	IMDS_HEADER \
-	IMDS_URI \
 	IMDS_QUERY
 unset -f \
 	_imds_token \
