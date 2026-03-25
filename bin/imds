@@ -52,7 +52,8 @@ unset -f \
 ### default variables/functions
 
 # Common to many clouds
-IMDS_ENDPOINT="169.254.169.254"
+# Can be overridden in /etc/tiny-cloud.conf
+: "${IMDS_ENDPOINT:=169.254.169.254}"
 
 # Common to AWS and NoCloud(ish)
 IMDS_HOSTNAME="meta-data/hostname"
