@@ -2,6 +2,7 @@
 # vim:set filetype=sh:
 # shellcheck shell=sh
 
+IMDS_ENDPOINT_IPV6="fd00:ec2::254"
 IMDS_HEADER="X-aws-ec2-metadata-token"
 IMDS_TOKEN_TTL_HEADER="X-aws-ec2-metadata-token-ttl-seconds"
 : "${IMDS_TOKEN_TTL:=5}"
